@@ -15,6 +15,7 @@
     "docs": "node scripts/docs/build-docs.mjs",
     "seo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seo/generate-seo-files.mjs",
     "prebuild": "npm run seo",
+    "prestart": "npm run seo",
     "serve:ssr:personality-insight": "node dist/personality-insight/server/server.mjs",
     "prepare": "husky"
   },

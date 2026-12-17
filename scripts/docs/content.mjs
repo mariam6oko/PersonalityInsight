@@ -237,6 +237,12 @@ export const technicalDoc = {
       changes:
         'Skills réorganisées : versions génériques globales (angular-tests, seo, geo, design-review, documentation-word) et skills projet allégées (design, site-seo). Générateur de documentation rendu générique (projectName).',
     },
+    {
+      version: '0.7',
+      date: '17/12/2026',
+      changes:
+        'CI : robots.txt, sitemap.xml et llms.txt générés aussi avant `npm start` (script prestart), car les tests e2e de la CI démarrent le serveur de dev sur un dépôt vierge ; actions GitHub checkout et setup-node en v5 ; rapport HTML Playwright conservé en cas d’échec.',
+    },
   ],
   sections: [
     { type: 'h1', text: '1. Architecture' },
@@ -371,7 +377,7 @@ export const technicalDoc = {
         '`app.routes.server.ts` : les 6 pages connues sont prérendues au build ; toute autre adresse est rendue à la demande avec un statut HTTP 404.',
         'Design « Éditorial sobre » (skill projet `design`, méthode dans la skill globale `design-review`) : tokens en variables CSS (`src/styles/_tokens.scss`) — papier #FBFAF7, encre #17202A, gris #5C6670, filet #D9D5CC, accent sarcelle #0F6E6A — et thème sombre à tons propres. Polices Newsreader (titres) et Source Sans 3 (texte) auto-hébergées via `@fontsource-variable`, déclarées dans `angular.json` : aucun appel externe. Contrastes mesurés de 5,6:1 à 15,8:1.',
         'Accessibilité : lien d’évitement (focus sur `main` sans changer d’URL), focus sur `main` après chaque changement de page, `aria-current` sur le menu, menu mobile avec `aria-expanded` et fermeture par Échap, focus visible, liens externes signalés aux lecteurs d’écran.',
-        '`scripts/seo/generate-seo-files.mjs` (lancé avant chaque build) génère dans `public/` : `robots.txt` (robots de recherche IA et d’entraînement autorisés, `/admin` interdit), `sitemap.xml` et `llms.txt` (résumé du site pour les modèles de langage). Ces fichiers ne sont pas versionnés.',
+        '`scripts/seo/generate-seo-files.mjs` (lancé avant chaque build et avant `npm start`) génère dans `public/` : `robots.txt` (robots de recherche IA et d’entraînement autorisés, `/admin` interdit), `sitemap.xml` et `llms.txt` (résumé du site pour les modèles de langage). Ces fichiers ne sont pas versionnés.',
         'GEO : pages prérendues (les robots de ChatGPT, Claude et Perplexity n’exécutent pas le JavaScript), encadré « Key points » sur Behind the types. Règles générales dans les skills globales `seo` et `geo`, implémentation décrite dans la skill projet `site-seo`.',
         'Reste à faire : image `og:image` par défaut (1200 × 630 px) ; remplacer `SITE_URL` par le vrai domaine.',
       ],
