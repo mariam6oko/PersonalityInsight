@@ -1,0 +1,31 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+
+  // `main` reçoit le focus par programme (lien d'évitement, changement de page) : ce n'est pas
+  // un contrôle interactif, un contour autour de toute la page serait du bruit visuel.
+  &:focus {
+    outline: none;
+  }
+}
+
+// Lien d'évitement : invisible jusqu'à ce qu'il reçoive le focus clavier
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: -4rem;
+  z-index: 20;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-radius: var(--radius);
+
+  &:focus {
+    top: var(--space-2);
+  }
+}

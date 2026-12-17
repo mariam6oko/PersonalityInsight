@@ -1,0 +1,37 @@
+<article class="page">
+  <div class="prose">
+    <h1>How it's made</h1>
+    <p class="lead">
+      Every article is the result of a newsroom-style workflow. I act as the editor-in-chief; AI
+      models act as writer and proofreader.
+    </p>
+  </div>
+
+  <h2>The workflow</h2>
+  <ol class="steps">
+    @for (step of steps; track step.who) {
+      <li class="step">
+        <h3>{{ step.who }}</h3>
+        <p>{{ step.what }}</p>
+      </li>
+    }
+  </ol>
+
+  <div class="prose">
+    <h2>Is it still journalism?</h2>
+    <p>
+      Using AI to write is not a shortcut around editorial responsibility. Journalism is already
+      changing: many reporters use AI tools every week, and major news organisations have published
+      rules for doing so. The common thread is that a human stays accountable — AI output is treated
+      as a draft or a source to verify, never as the final word.
+    </p>
+    <p>
+      That is exactly the principle here. The ideas, the framing, the choices and the final text are
+      my responsibility. The AI saves time on drafting and proofreading; it does not decide what you
+      read.
+    </p>
+
+    <h2>Further reading</h2>
+    <app-source-list [sources]="sources" />
+  </div>
+</article>

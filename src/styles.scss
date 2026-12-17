@@ -1,0 +1,187 @@
+// Styles globaux — direction « Éditorial sobre » (voir .claude/skills/design/SKILL.md).
+@use 'styles/tokens';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-body);
+  font-optical-sizing: auto;
+}
+
+// Les contrôles de formulaire n'héritent pas de la police par défaut dans les navigateurs
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  margin: var(--space-5) 0 var(--space-3);
+}
+
+h1 {
+  font-size: clamp(2.2rem, 5.5vw, 3.2rem);
+  margin-top: 0;
+}
+
+h2 {
+  font-size: clamp(1.55rem, 3.5vw, 1.9rem);
+}
+
+h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 var(--space-3);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+li + li {
+  margin-top: var(--space-1);
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 150ms ease;
+
+  &:hover {
+    color: var(--color-accent-strong);
+    text-decoration-thickness: 2px;
+  }
+}
+
+cite {
+  font-style: italic;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+// Conteneur de page et colonne de lecture
+.page {
+  max-width: var(--width-page);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-3) var(--space-6);
+}
+
+.prose {
+  max-width: var(--width-prose);
+}
+
+// Chapeau : paragraphe d'introduction sous le titre
+.lead {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+// Lien d'action secondaire : « Read the article → »
+.link-arrow {
+  font-weight: 600;
+  text-decoration: none;
+
+  &::after {
+    content: ' →';
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Seul bouton plein d'un écran : encre sur papier
+.button {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.6rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}
+
+// Encadré « Key points » : résumé autonome en tête de page (repris par les moteurs IA)
+.key-points {
+  margin: var(--space-4) 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border-left: 3px solid var(--color-accent);
+
+  h2 {
+    margin: 0 0 var(--space-2);
+    font-size: 1.2rem;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Seule exception à la règle « pas de !important » : respect du réglage d'accessibilité
+// « réduire les animations », qui doit l'emporter sur tout style de composant.
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

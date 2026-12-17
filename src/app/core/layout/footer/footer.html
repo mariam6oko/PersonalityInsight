@@ -1,0 +1,18 @@
+<footer class="footer">
+  <div class="footer__inner">
+    <p class="footer__note">
+      Articles edited by a human, drafted with AI.
+      <a routerLink="/how-its-made">See how it's made</a>.
+    </p>
+    <nav aria-label="Footer">
+      <ul>
+        @for (link of links; track link.path) {
+          <li>
+            <a [routerLink]="link.path">{{ link.label }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+    <p class="footer__copy">© {{ year }} Personality Lens</p>
+  </div>
+</footer>

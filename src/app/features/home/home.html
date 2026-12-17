@@ -1,0 +1,29 @@
+<section class="hero page">
+  <h1>Why do we keep tripping over the same everyday problems?</h1>
+  <p class="lead prose">
+    Personality Lens connects ordinary situations — at work, at home, between friends — to the way
+    different personality types think and decide. Each article starts from a real problem and uses
+    MBTI and Objective Personality to make sense of it.
+  </p>
+  <a class="button" routerLink="/articles">Read the articles</a>
+</section>
+
+<section class="page home-sections" aria-labelledby="discover-title">
+  <h2 id="discover-title">Discover the project</h2>
+  <ul class="sections">
+    @for (card of cards; track card.path) {
+      <li class="sections__item">
+        <h3>
+          <a [routerLink]="card.path">{{ card.title }}</a>
+        </h3>
+        <p>{{ card.text }}</p>
+      </li>
+    }
+  </ul>
+
+  <h2>Latest articles</h2>
+  <p class="empty">
+    The first articles are on their way. In the meantime, find out
+    <a routerLink="/how-its-made">how they are made</a>.
+  </p>
+</section>

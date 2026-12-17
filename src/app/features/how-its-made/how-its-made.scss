@@ -1,0 +1,38 @@
+// Étapes du processus : vraie séquence, donc numérotée (01, 02…), séparée par des filets.
+.steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 0 0 var(--space-5);
+  max-width: var(--width-prose);
+  border-top: var(--rule-strong);
+}
+
+.step {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  column-gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) 0;
+  border-bottom: var(--rule);
+
+  &::before {
+    content: counter(step, decimal-leading-zero);
+    grid-row: span 2;
+    font-family: var(--font-heading);
+    font-size: 1.9rem;
+    line-height: 1;
+    color: var(--color-accent);
+  }
+
+  h3 {
+    margin: 0 0 var(--space-1);
+    font-size: 1.15rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+}

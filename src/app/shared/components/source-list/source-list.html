@@ -1,0 +1,15 @@
+<ul class="sources">
+  @for (source of sources(); track source.url) {
+    <li class="source">
+      <a [href]="source.url" target="_blank" rel="noopener noreferrer">
+        {{ source.title }}<span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
+      @if (source.by) {
+        <span class="source__by">{{ source.by }}</span>
+      }
+      @if (source.note) {
+        <p class="source__note">{{ source.note }}</p>
+      }
+    </li>
+  }
+</ul>
