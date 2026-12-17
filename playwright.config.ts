@@ -8,7 +8,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCi,
   retries: isCi ? 2 : 0,
-  reporter: isCi ? 'github' : 'list',
+  // En CI : annotations GitHub + rapport HTML téléchargeable (artefact) en cas d'échec
+  reporter: isCi ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: 'http://localhost:4200',
     trace: 'on-first-retry',
