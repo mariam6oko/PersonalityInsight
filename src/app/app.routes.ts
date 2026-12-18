@@ -48,9 +48,27 @@ export const routes: Routes = [
     ...seo('sources'),
   },
   {
+    // Espace d'administration : rendu dans le navigateur uniquement, jamais indexé
+    path: 'admin',
+    loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
+    data: { robots: 'noindex' },
+  },
+  {
+    // Page 404 prérendue : copiée en 404.html au build, servie par Vercel pour toute adresse inconnue
+    path: '404',
+    ...notFound(),
+  },
+  {
     path: '**',
+    ...notFound(),
+  },
+];
+
+/** Page « introuvable » : non indexée. */
+function notFound(): Pick<Route, 'title' | 'loadComponent' | 'data'> {
+  return {
     title: 'Page not found',
     loadComponent: () => import('./features/not-found/not-found').then((m) => m.NotFound),
     data: { description: 'This page does not exist.', robots: 'noindex' },
-  },
-];
+  };
+}

@@ -1,0 +1,57 @@
+<app-page-band>
+  <h1>Your articles</h1>
+  <p class="lead">
+    Signed in as {{ auth.email() }} ·
+    <button type="button" class="link-button" (click)="signOut()">Sign out</button>
+  </p>
+</app-page-band>
+
+<section class="page">
+  <h2 class="visually-hidden">Import an article</h2>
+  <app-drop-zone
+    [accept]="accept"
+    [busy]="importing()"
+    [error]="importError()"
+    (fileSelected)="importFile($event)"
+  />
+
+  @if (message(); as text) {
+    <p class="message" role="status">{{ text }}</p>
+  }
+
+  <h2>All articles</h2>
+  @if (listError(); as error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (rows(); as list) {
+    @if (list.length) {
+      <ul class="rows">
+        @for (row of list; track row.slug) {
+          <li class="row">
+            <div>
+              <p class="row__title">{{ row.title }}</p>
+              <p class="row__meta">
+                {{ row.status === 'published' ? 'Published' : 'Draft' }} · updated
+                {{ row.updatedAt | date: 'd MMM y, HH:mm' }}
+              </p>
+            </div>
+            <div class="row__actions">
+              <a [routerLink]="['/admin/articles', row.slug]">Edit</a>
+              @if (row.status === 'published') {
+                <a [href]="'/articles/' + row.slug" target="_blank" rel="noopener">
+                  View<span class="visually-hidden"> (opens in a new tab)</span>
+                </a>
+                <button type="button" class="link-button" (click)="unpublish(row)">
+                  Unpublish
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="empty">No article yet. Drop your first one above.</p>
+    }
+  } @else {
+    <p role="status">Loading…</p>
+  }
+</section>

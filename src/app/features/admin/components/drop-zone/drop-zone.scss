@@ -1,0 +1,45 @@
+// Grande zone de dépôt : filet pointillé, aplat pastel au survol d'un fichier
+.zone {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius);
+  text-align: center;
+  transition: background-color 150ms ease;
+}
+
+.zone--dragging {
+  border-color: var(--color-accent);
+  background: var(--color-band);
+}
+
+.zone__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  color: var(--color-heading);
+}
+
+.zone__hint {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+}
+
+// Le champ fichier est caché visuellement : le libellé fait office de bouton, et le focus
+// clavier du champ se voit sur le libellé.
+.zone__choose {
+  cursor: pointer;
+
+  &:focus-within {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}
+
+.zone__error {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text);
+  font-weight: 600;
+}

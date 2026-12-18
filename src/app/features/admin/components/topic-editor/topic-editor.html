@@ -1,0 +1,33 @@
+<div class="editor">
+  @if (busy()) {
+    <p class="editor__status" role="status">Suggesting topics…</p>
+  } @else if (topics().length) {
+    <ul class="editor__list" aria-label="Topics">
+      @for (topic of topics(); track topic; let first = $first) {
+        <li class="editor__topic">
+          {{ topic }}
+          @if (first) {
+            <span class="editor__main">(main)</span>
+          }
+          <button type="button" class="editor__remove" (click)="remove(topic)">
+            <span aria-hidden="true">×</span>
+            <span class="visually-hidden">Remove {{ topic }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="editor__status">No topic yet.</p>
+  }
+  <label class="editor__label" for="topic-add">Add a topic</label>
+  <input
+    #field
+    id="topic-add"
+    type="text"
+    autocomplete="off"
+    placeholder="e.g. Work"
+    (keydown.enter)="add(field, $event)"
+    (keydown.comma)="add(field, $event)"
+    (blur)="add(field)"
+  />
+</div>

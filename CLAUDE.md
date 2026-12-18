@@ -17,13 +17,21 @@ Site de publication des articles MBTI / Objective Personality rédigés avec la 
 - **Données : Supabase** (Postgres, authentification, stockage des illustrations, règles d'accès
   RLS). Pas de serveur à écrire. Les articles publiés sont lus **au build** par
   `scripts/content/build-content.mjs` et figés dans le site (aucune requête vers Supabase
-  pendant la visite) ; seul l'espace admin parlera directement à Supabase.
+  pendant la visite) ; seul l'espace admin (`src/app/features/admin/`) parle directement à
+  Supabase, avec un client chargé à la demande (`src/app/core/supabase/`).
   Les visiteurs lisent les articles publiés ; seule l'admin écrit. La sécurité repose sur les
   règles RLS côté Supabase, le guard Angular n'est qu'un confort d'interface.
-- **Référencement (SEO) indispensable** : les pages publiques sont prérendues au build (Angular
-  SSR / prerender), avec `<title>`, `meta description` et Open Graph. À chaque publication,
-  l'admin déclenche le « deploy hook » Vercel qui régénère le site.
-- **Hébergement** : Vercel (prévisualisation par branche, production sur `main`).
+- **Référencement (SEO) indispensable** : les pages publiques sont prérendues au build (Angular,
+  `outputMode: 'static'`), avec `<title>`, `meta description` et Open Graph. À chaque
+  publication, l'admin déclenche (via une fonction serveur) le « deploy hook » Vercel qui
+  régénère le site.
+- **Hébergement** : Vercel, formule Hobby, **site statique** (pas de serveur Node) :
+  `vercel.json` (réécriture de `/admin` vers `index.csr.html`, en-têtes), `404.html` produit
+  par `scripts/build/finalize-static.mjs`. Prévisualisation par branche, production sur `main`.
+- **Fonctions serveur** : Supabase Edge Functions (Deno) dans `supabase/functions/` —
+  `publish-site` (deploy hook Vercel) et `suggest-topics` (thèmes proposés par Claude). Elles
+  vérifient que l'appelante est admin ; leurs secrets (`VERCEL_DEPLOY_HOOK_URL`,
+  `ANTHROPIC_API_KEY`) ne vivent que dans Supabase. Hors build Angular et hors ESLint.
 - **Dépôt** : GitHub, CI avec GitHub Actions.
 - **Documentation** : `docs/documentation-fonctionnelle.docx` et `docs/documentation-technique.docx`,
   à mettre à jour à chaque développement (règle du `CLAUDE.md` global).
@@ -128,16 +136,17 @@ Utiliser la dernière version stable d'Angular et ses API modernes :
 - La clé secrète de Supabase (`sb_secret_…`, ex-`service_role`) et le jeton Vercel ne vont
   **jamais** dans le code du front : uniquement dans les variables d'environnement de Vercel ou
   de GitHub Actions.
-- Le bouton « Publier » de l'admin n'appelle **pas** le deploy hook Vercel depuis le navigateur
-  (son URL est secrète) : il passe par une fonction côté serveur (Supabase Edge Function ou
-  fonction Vercel) qui vérifie que l'utilisatrice est administratrice.
-- Valeurs locales dans `.env` (non versionné) ; `.env.example` liste les variables attendues.
+- Le bouton « Publish » de l'admin n'appelle **pas** le deploy hook Vercel depuis le navigateur
+  (son URL est secrète) : il passe par la fonction serveur `publish-site`, qui vérifie que
+  l'utilisatrice est administratrice.
+- Valeurs locales dans `.env` (non versionné) ; les variables attendues sont listées dans le
+  README.
 - Toute modification du schéma passe par un fichier SQL dans `supabase/migrations/`.
 - URL, nom du site et métadonnées des pages : `src/app/core/seo/site.config.ts` et `pages.ts`
   (source unique). `SITE_URL` est provisoire tant que le domaine n'est pas choisi.
-- Rendu serveur : Angular refuse les noms d'hôte non listés dans `security.allowedHosts`
-  (`angular.json`, `localhost` seulement). En production, ajouter le domaine via la variable
-  `NG_ALLOWED_HOSTS` dans Vercel.
+- Écritures en base depuis l'admin : fonction SQL `save_article()` (une transaction, droits de
+  l'appelante, donc RLS). Les images importées vont dans le bucket `illustrations` sous
+  `<année>/<slug>/<n>.<ext>`.
 
 ## CI/CD
 
@@ -158,7 +167,7 @@ Utiliser la dernière version stable d'Angular et ses API modernes :
 | `npm test`        | tests unitaires en mode watch                                        |
 | `npm run test:ci` | tests unitaires une fois, avec couverture (utilisé par le hook Stop) |
 | `npm run e2e`     | tests Playwright                                                     |
-| `npm run build`   | build de production avec prérendu                                    |
+| `npm run build`   | build statique avec prérendu (+ `404.html` via `postbuild`)          |
 
 ## Outillage Claude de ce projet
 

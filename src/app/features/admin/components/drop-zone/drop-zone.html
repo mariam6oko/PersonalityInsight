@@ -1,0 +1,28 @@
+<div
+  class="zone"
+  [class.zone--dragging]="dragging()"
+  [attr.aria-busy]="busy()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragging.set(false)"
+  (drop)="onDrop($event)"
+>
+  @if (busy()) {
+    <p class="zone__title" role="status">Reading your article…</p>
+  } @else {
+    <p class="zone__title">Drop your article here</p>
+    <p class="zone__hint">Word (.docx) works best: title, headings, images and tags are kept.</p>
+    <label class="button zone__choose">
+      Choose a file
+      <input
+        #file
+        class="visually-hidden"
+        type="file"
+        [accept]="accept()"
+        (change)="onChoose(file)"
+      />
+    </label>
+  }
+  @if (error(); as message) {
+    <p class="zone__error" role="alert">{{ message }}</p>
+  }
+</div>

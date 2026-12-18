@@ -63,6 +63,12 @@ export const functionalDoc = {
       changes:
         'Recherche sur la page Articles : une liste déroulante pour choisir le critère (Title ou Topic) et une zone de saisie pour la valeur ; filtrage pendant la frappe, sur tous les articles, filtre conservé dans l’adresse.',
     },
+    {
+      version: '0.9',
+      date: '19/12/2026',
+      changes:
+        'Étape 4 : espace admin. Connexion, dépôt d’un article Word ou PDF par glisser-déposer, aperçu fidèle au site avec champs modifiables, bouton Publish qui met l’article en ligne en deux minutes environ ; thèmes lus dans la ligne « Tags » du document ou proposés par l’IA ; modification et retrait d’un article publié.',
+    },
   ],
   sections: [
     { type: 'h1', text: '1. Objet du site' },
@@ -179,34 +185,40 @@ export const functionalDoc = {
     { type: 'h2', text: '6.1 Connexion' },
     {
       type: 'p',
-      text: 'Seule l’administratrice peut se connecter. Toute personne non connectée qui ouvre `/admin` est renvoyée vers la page de connexion.',
+      text: 'L’espace admin est à l’adresse `/admin`, absent du menu et non indexé par les moteurs de recherche. Seule l’administratrice peut se connecter (e-mail et mot de passe de son compte Supabase). Toute personne non connectée est renvoyée vers la page « Sign in » ; un compte qui n’est pas administrateur est refusé.',
     },
-    { type: 'h2', text: '6.2 Gestion des articles' },
+    { type: 'h2', text: '6.2 Publier un article en trois gestes' },
     {
       type: 'ul',
       items: [
-        'Liste de tous les articles, brouillons compris, avec leur statut.',
-        'Création et modification dans un éditeur Markdown avec aperçu.',
-        'Ajout d’illustrations (envoi d’images).',
-        'Passage de **brouillon** à **publié**, et inversement.',
+        '**Déposer** le fichier dans la grande zone « Drop your article here » (ou « Choose a file »).',
+        '**Vérifier** l’aperçu : la page s’affiche exactement comme sur le site (bandeau, dates, thèmes, image, texte). Titre, chapeau (avec compteur de caractères), adresse, thèmes, description de l’image et texte Markdown restent modifiables.',
+        '**Cliquer sur « Publish »** : l’article est enregistré et le site reconstruit ; il est en ligne environ deux minutes plus tard. « Save as draft » enregistre sans publier.',
       ],
     },
-    { type: 'h2', text: '6.3 Import par glisser-déposer' },
-    {
-      type: 'p',
-      text: 'L’administratrice dépose un fichier Word ou PDF dans la zone d’import. Le fichier est converti dans le navigateur, puis l’éditeur s’ouvre prérempli (titre, texte, images). Elle relit et enregistre l’article en brouillon.',
-    },
+    { type: 'h2', text: '6.3 Ce que l’import reprend' },
     {
       type: 'ul',
       items: [
-        '**Word (.docx)** : titres, listes, gras et images sont repris. Format conseillé.',
-        '**PDF** : seul le texte est repris ; la mise en forme est à refaire dans l’éditeur.',
+        '**Word (.docx, conseillé)** : titre et sous-titre (styles Word « Title » / « Subtitle », ou lignes « Title: » / « Subtitle: »), intertitres, listes, gras, liens et images. La première image devient l’illustration principale.',
+        '**PDF** : seul le texte est repris (intertitres reconnus à la taille de leur police) ; les images ne le sont pas.',
+        'Le chapeau vient du sous-titre, sinon du premier paragraphe ; il est raccourci à 160 caractères si besoin.',
+        'Les lignes de travail de la skill de rédaction (« Tags: », « Subtitle: », « Visual suggestion: ») sont lues puis retirées du texte.',
       ],
     },
-    { type: 'h2', text: '6.4 Publication' },
+    { type: 'h2', text: '6.4 Thèmes sans saisie' },
     {
       type: 'p',
-      text: 'Publier un article déclenche la régénération du site : l’article est en ligne au bout de quelques minutes.',
+      text: 'Les thèmes viennent de la ligne « Tags: » du document, dans son ordre (le premier est le thème principal). Les tags trop généraux pour ce site (MBTI, Personality, Psychology, Objective Personality…) sont ignorés. Si aucun thème exploitable ne reste, l’IA (Claude) en propose deux à quatre en quelques secondes, en réutilisant les noms de thèmes existants. Ils restent modifiables avant publication. Un nouveau thème reçoit automatiquement sa couleur.',
+    },
+    { type: 'h2', text: '6.5 Gérer les articles' },
+    {
+      type: 'ul',
+      items: [
+        'Le tableau de bord liste tous les articles, brouillons compris, avec leur statut et leur date de modification.',
+        '« Edit » rouvre un article dans l’aperçu ; « View » ouvre la page publiée ; « Unpublish » le retire du site (il reste en brouillon), après confirmation.',
+        'Une fois publié, un article garde son adresse : les liens déjà partagés continuent de fonctionner.',
+      ],
     },
 
     { type: 'h1', text: '7. Règles de gestion' },
@@ -248,7 +260,7 @@ export const functionalDoc = {
           'Lecture des articles (liste paginée, page article, référencement)',
           'Fait (migration Supabase à exécuter)',
         ],
-        ['4', 'Administration et import Word/PDF', 'À faire'],
+        ['4', 'Administration et import Word/PDF', 'Fait (mise en ligne Vercel à finaliser)'],
         ['5', 'Comptes lecteurs et commentaires', 'Plus tard'],
       ],
     },
@@ -321,12 +333,18 @@ export const technicalDoc = {
       changes:
         'Filtre de la liste : fonctions pures `article-filter.ts`, composant de présentation `ArticleFilters` (select + input, suggestions de thèmes via datalist), état en signal dans `ArticleList`, adresse mise à jour par `Location.replaceState` (sans navigation : ni défilement ni perte de focus), filtre de l’adresse appliqué après hydratation (`afterNextRender`). Test e2e du focus fiabilisé (attente de l’hydratation).',
     },
+    {
+      version: '0.11',
+      date: '19/12/2026',
+      changes:
+        'Étape 4 : site statique (`outputMode: static`, `vercel.json`, `404.html`), serveur Express retiré ; migration `admin` (`article_tags.position`, `slugify()`, `save_article()`) ; Edge Functions `publish-site` et `suggest-topics` (Claude Opus 5.5, sortie structurée) ; espace admin (connexion, garde, import Word avec mammoth + turndown, import PDF avec pdf.js, analyse du document, aperçu, publication) ; client Supabase chargé à la demande ; `wrapKeyTakeaways` partagé entre build et aperçu. Corrections après relecture : chargement de l’article à modifier après la liaison des paramètres de route, dictionnaire `unaccent` explicite, refus d’une adresse déjà utilisée (avant tout envoi d’image), bouton « Update » pour un article publié, erreurs par champ avec focus, versions figées des dépendances des fonctions.',
+    },
   ],
   sections: [
     { type: 'h1', text: '1. Architecture' },
     {
       type: 'p',
-      text: 'Application Angular rendue côté serveur au build (prérendu) et hébergée sur Vercel. Les données (articles, illustrations, comptes) sont stockées dans Supabase : il n’y a pas de serveur applicatif à maintenir.',
+      text: 'Application Angular entièrement prérendue au build (`outputMode: static`) et hébergée sur Vercel comme un site statique : aucun serveur Node. Les pages publiques sont des fichiers HTML ; l’espace admin est rendu dans le navigateur (`index.csr.html`). Les données (articles, illustrations, comptes) sont dans Supabase ; deux fonctions serveur Supabase (Edge Functions) gardent les secrets.',
     },
     {
       type: 'p',
@@ -390,6 +408,16 @@ export const technicalDoc = {
         '  scripts/docs/         génération de la documentation Word',
         '  scripts/seo/          robots.txt, sitemap.xml, llms.txt',
         '  supabase/migrations/  schéma SQL et règles RLS, versionnés',
+        '  supabase/functions/   Edge Functions Deno : publish-site, suggest-topics, _shared/admin.ts',
+        '  scripts/build/        finalize-static.mjs (404.html après le build)',
+        '  vercel.json           hébergement statique : réécritures /admin, en-têtes',
+        '  src/app/core/supabase/          client Supabase du navigateur (chargé à la demande)',
+        '  src/app/features/admin/',
+        '    auth/                AdminAuth (session), adminGuard',
+        '    import/              docx-import, pdf-import, html-to-markdown, parse-article, slugify',
+        '    data/                AdminArticles (enregistrement, publication), DraftStore, aperçu',
+        '    pages/               AdminLogin, AdminDashboard, AdminReview',
+        '    components/          DropZone, TopicEditor, ArticlePreview',
         '  src/app/core/layout/  en-tête, pied de page, liens du menu (nav-links.ts)',
         '  src/app/core/seo/     SeoTitleStrategy, PageSeo, site.config.ts, pages.ts',
         '  src/app/shared/       composant SourceList, modèle Source',
@@ -407,7 +435,6 @@ export const technicalDoc = {
         '  src/styles/           design tokens (_tokens.scss) ; styles globaux dans styles.scss',
         '  src/main.ts           démarrage navigateur',
         '  src/main.server.ts    démarrage serveur (SSR)',
-        '  src/server.ts         serveur Express pour le rendu serveur',
       ],
     },
     {
@@ -478,6 +505,10 @@ export const technicalDoc = {
         ],
       ],
     },
+    {
+      type: 'p',
+      text: 'Migration `20261219090000_admin.sql` : colonne `article_tags.position` (ordre des thèmes, le premier est le thème principal), fonction `slugify(text)` (adresse en kebab-case, sans accents) et fonction `save_article(p_article jsonb, p_topics text[], p_previous_slug text)` : en une transaction, crée ou met à jour l’article (date de première publication conservée, adresse figée une fois publié), crée les thèmes manquants et refait les liaisons dans l’ordre. Elle s’exécute avec les droits de l’appelante (`security invoker`) et refuse toute personne qui n’est pas admin.',
+    },
     { type: 'h2', text: '4.3 Règles d’accès (RLS)' },
     {
       type: 'table',
@@ -533,6 +564,35 @@ export const technicalDoc = {
 
     { type: 'h1', text: '6. Configuration et secrets' },
     {
+      type: 'table',
+      headers: ['Secret / variable', 'Où', 'Rôle'],
+      widths: [2.4, 2, 3.6],
+      rows: [
+        [
+          '`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`',
+          '`.env`, Vercel, GitHub',
+          'Lecture des articles au build ; client de l’admin (publics par nature).',
+        ],
+        [
+          '`VERCEL_DEPLOY_HOOK_URL`',
+          'Secrets des Edge Functions',
+          'Reconstruction du site, appelée par `publish-site` uniquement.',
+        ],
+        [
+          '`ANTHROPIC_API_KEY`',
+          'Secrets des Edge Functions',
+          'Suggestion de thèmes par Claude (`suggest-topics`), environ 1 centime par article.',
+        ],
+      ],
+    },
+    {
+      type: 'code',
+      lines: [
+        'VERCEL_DEPLOY_HOOK_URL=https://api.vercel.com/v1/integrations/deploy/prj_xxxx/xxxx',
+        'ANTHROPIC_API_KEY=sk-ant-xxxxxxxx',
+      ],
+    },
+    {
       type: 'code',
       lines: [
         '# .env (exemple, valeurs fictives)',
@@ -547,7 +607,6 @@ export const technicalDoc = {
         'Valeurs locales dans `.env` à la racine, jamais versionné. La clé secrète de Supabase (`sb_secret_…`, ex-`service_role`) ne va jamais dans le front.',
         'En production : variables d’environnement de Vercel (sans elles, le build s’arrête au lieu de publier les articles d’exemple) et secrets GitHub Actions `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` (tâche qui garde Supabase actif).',
         '`CONTENT_SOURCE=fixtures` force les articles d’exemple (utilisé par Playwright).',
-        'Rendu serveur : Angular refuse les noms d’hôte non autorisés (réponse 400). `localhost` est autorisé dans `angular.json` (`security.allowedHosts`) ; le domaine de production devra être ajouté, par exemple via la variable `NG_ALLOWED_HOSTS` dans Vercel.',
       ],
     },
 
@@ -574,7 +633,7 @@ export const technicalDoc = {
         'Bout en bout : Playwright dans `e2e/`, sur Chrome de bureau et un mobile (Pixel 7).',
         'Règles d’écriture : skill globale `angular-tests`.',
         'Les tests unitaires des articles utilisent des données en mémoire (`article.testing.ts`, token `ARTICLE_DATA`) ; les tests e2e utilisent les articles d’exemple de `scripts/content/fixtures.mjs`.',
-        'État actuel : 96 tests unitaires Angular (couverture 98,1 % des lignes), 30 tests du script de contenu (`node:test`) et 23 scénarios e2e sur 2 appareils (46 exécutions, 2 ignorées selon l’appareil), tous verts.',
+        'État actuel : 139 tests unitaires Angular (couverture 91,5 % des lignes), 30 tests du script de contenu (`node:test`) et 26 scénarios e2e sur 2 appareils (52 exécutions, 2 ignorées selon l’appareil), dont l’espace admin avec un Supabase simulé (dépôt d’un vrai fichier Word généré par `e2e/support/sample-docx.ts`), tous verts.',
       ],
     },
 
@@ -585,7 +644,7 @@ export const technicalDoc = {
         'Routes dans `app.routes.ts`, chacune en chargement différé (`loadComponent`). Titre, description et type schema.org de chaque page fixe viennent de `core/seo/pages.ts` (source unique, aussi lue par le générateur de sitemap). Un test vérifie les règles SEO : titre ≤ 60 caractères, description de 120 à 160 caractères, slug en kebab-case.',
         'Nom, URL, langue du site et choix sur les robots d’entraînement des IA : `core/seo/site.config.ts`. `SITE_URL` vaut provisoirement https://personality-lens.vercel.app.',
         '`SeoTitleStrategy` (`core/seo/`) remplace la stratégie de titre d’Angular : à chaque navigation elle pose `<title>` (« Page | Personality Lens »), `meta description`, `robots`, `<link rel="canonical">`, Open Graph (`og:url` compris), `twitter:card` et les données structurées JSON-LD (`WebSite` + type de la page). Les pages `noindex` n’ont ni canonical ni JSON-LD. Elle s’exécute aussi au prérendu.',
-        '`app.routes.server.ts` : les pages fixes, chaque article (`getPrerenderParams`) et chaque page de la liste sont prérendus au build ; une adresse inconnue est rendue à la demande avec un statut HTTP 404 (fixé par `NotFound` via `RESPONSE_INIT`, y compris pour `/articles/slug-inconnu`).',
+        '`app.routes.server.ts` : les pages fixes, chaque article (`getPrerenderParams`) et chaque page de la liste sont prérendus au build ; l’admin est rendu dans le navigateur (`RenderMode.Client`). La page `/404` est prérendue puis copiée en `404.html`, que Vercel sert avec un vrai statut HTTP 404 pour toute adresse sans fichier (dont `/articles/slug-inconnu`) ; dans le navigateur, la route `**` affiche la même page.',
         'Articles : route `articles` chargée à la demande (`articles.routes.ts`). Les resolvers fournissent l’article ou la page de liste, le titre et un objet `data.seo` (`PageSeo`) ; un slug inconnu affiche la 404 en gardant l’adresse (`RedirectCommand` avec `browserUrl`). `/articles/page/1` redirige vers `/articles`.',
         'SEO des articles : `og:type` article, `og:image` (variante 1200 × 630 générée au build, avec `og:image:alt`, `width`, `height`), `article:published_time` / `modified_time`, `twitter:card` summary_large_image, JSON-LD `BlogPosting` (headline, dates, image, keywords, author). Les articles figurent dans `sitemap.xml` (avec `lastmod`) et dans `llms.txt`.',
         'Recherche dans la liste : filtrage côté navigateur sur l’index complet des articles (déjà figé au build, aucune requête). Le filtre vit dans un signal de `ArticleList` et dans l’adresse (`?by=topic&q=…`) via `Location.replaceState`, sans navigation du routeur (pas de défilement en haut ni de perte du focus pendant la frappe). Le filtre de l’adresse est appliqué après l’hydratation (`afterNextRender`) pour que le HTML prérendu et la page hydratée restent identiques. Le nombre de résultats est annoncé dans une zone `aria-live`.',
@@ -599,6 +658,14 @@ export const technicalDoc = {
     },
 
     { type: 'h1', text: '10. CI/CD et déploiement' },
+    {
+      type: 'p',
+      text: 'Publication : l’admin enregistre l’article (`save_article`, images dans le bucket `illustrations`), puis appelle la fonction `publish-site`, qui vérifie qu’elle est admin et déclenche le deploy hook Vercel. Vercel reconstruit le site : `npm run build` lit les articles publiés dans Supabase, les fige, prérend les pages et produit `404.html`.',
+    },
+    {
+      type: 'p',
+      text: 'Fonctions serveur : déployées avec `npx supabase functions deploy <nom> --project-ref <ref> --use-api` après `npx supabase login` ; secrets dans le tableau de bord Supabase. Elles ne sont ni compilées ni vérifiées par la CI (code Deno).',
+    },
     {
       type: 'p',
       text: 'Le workflow `.github/workflows/ci.yml` tourne sur chaque push vers `main` et chaque pull request : vérification du format, lint, tests unitaires, build, puis tests e2e (rapport Playwright conservé 7 jours en cas d’échec).',

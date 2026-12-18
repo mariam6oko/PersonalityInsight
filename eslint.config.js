@@ -14,6 +14,8 @@ module.exports = defineConfig([
     'playwright-report/',
     'test-results/',
     'src/app/features/articles/data/generated/',
+    'src/app/core/supabase/supabase-config.generated.ts',
+    'supabase/functions/',
   ]),
   {
     files: ['**/*.ts'],

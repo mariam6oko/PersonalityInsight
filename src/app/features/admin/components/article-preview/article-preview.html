@@ -1,0 +1,19 @@
+<div class="preview">
+  <app-page-band>
+    <h1>{{ title() || 'Untitled article' }}</h1>
+    <p class="lead">{{ description() }}</p>
+    <app-article-dates
+      [publishedAt]="publishedAt()"
+      [updatedAt]="publishedAt()"
+      [withTime]="true"
+    />
+    <app-topic-list [tags]="tags()" />
+  </app-page-band>
+
+  <div class="page">
+    @if (coverUrl(); as url) {
+      <img class="preview__cover" [src]="url" [alt]="coverAlt()" />
+    }
+    <div class="article-body prose" [innerHTML]="bodyHtml()"></div>
+  </div>
+</div>

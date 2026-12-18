@@ -46,6 +46,43 @@ Les articles publiés sont lus **au build** (`npm run content`, lancé automatiq
 n'interrogent jamais Supabase. `npm test` et `npm run test:ci` figent au contraire les
 articles d'exemple : relancer `npm run content` (ou `npm start`) pour revenir aux vrais articles.
 
+### Fonctions serveur (Supabase Edge Functions)
+
+Deux fonctions, dans `supabase/functions/`, appelées par l'espace admin :
+
+- `publish-site` : relance la construction du site sur Vercel (deploy hook) ;
+- `suggest-topics` : propose des thèmes avec Claude quand un article n'en indique pas.
+
+1. Secrets (Supabase → Edge Functions → Secrets) : `VERCEL_DEPLOY_HOOK_URL` (Vercel → Settings →
+   Git → Deploy Hooks, branche `main`) et `ANTHROPIC_API_KEY` (Console Anthropic, API Keys).
+2. Déploiement :
+
+   ```powershell
+   npx supabase login
+   npx supabase functions deploy publish-site --project-ref <ref> --use-api
+   npx supabase functions deploy suggest-topics --project-ref <ref> --use-api
+   ```
+
+   `<ref>` : l'identifiant du projet, au début de `SUPABASE_URL` (`https://<ref>.supabase.co`).
+
+### Hébergement (Vercel)
+
+Site **statique** (`outputMode: 'static'`) : Vercel sert `dist/personality-insight/browser`
+(réglages dans `vercel.json`). Importer le dépôt GitHub dans Vercel, ajouter `SUPABASE_URL` et
+`SUPABASE_PUBLISHABLE_KEY` dans Environment Variables, puis créer le deploy hook ci-dessus.
+
+## Espace admin
+
+`/admin` (absent du menu, non indexé) : se connecter, **déposer un fichier Word ou PDF**, vérifier
+l'aperçu, cliquer sur **Publish**. Le site est reconstruit et l'article en ligne environ deux
+minutes plus tard.
+
+- Word (`.docx`, conseillé) : titre et sous-titre (styles Word ou lignes « Title: » /
+  « Subtitle: »), intertitres, listes, gras et images sont repris ; la première image devient la
+  couverture. La ligne « Tags: … » donne les thèmes (tags trop généraux comme MBTI ou Psychology
+  ignorés) ; sans thème exploitable, Claude en propose.
+- PDF : seul le texte est repris.
+
 ## Commandes
 
 | Commande                                  | Rôle                                        |
