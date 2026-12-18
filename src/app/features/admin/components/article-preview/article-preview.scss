@@ -1,0 +1,15 @@
+// Cadre autour de l'aperçu : on voit tout de suite où commence la page publique
+.preview {
+  border: var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.preview__cover {
+  display: block;
+  width: 100%;
+  max-width: var(--width-prose);
+  height: auto;
+  margin: 0 0 var(--space-4);
+  border: var(--rule);
+}

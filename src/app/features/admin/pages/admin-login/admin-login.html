@@ -1,0 +1,22 @@
+<app-page-band>
+  <h1>Sign in</h1>
+  <p class="lead">Editor's area: import and publish articles.</p>
+</app-page-band>
+
+<section class="page">
+  <form class="login" (submit)="submit($event, email.value, password.value)">
+    <label for="login-email">Email</label>
+    <input #email id="login-email" type="email" autocomplete="username" required />
+
+    <label for="login-password">Password</label>
+    <input #password id="login-password" type="password" autocomplete="current-password" required />
+
+    @if (error(); as message) {
+      <p class="login__error" role="alert">{{ message }}</p>
+    }
+
+    <button class="button" type="submit" [disabled]="busy()">
+      {{ busy() ? 'Signing in…' : 'Sign in' }}
+    </button>
+  </form>
+</section>

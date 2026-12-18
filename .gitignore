@@ -54,3 +54,4 @@ yarn-error.log*
 # Articles figés au build (scripts/content/build-content.mjs)
 /src/app/features/articles/data/generated/
 /public/content/
+/src/app/core/supabase/supabase-config.generated.ts

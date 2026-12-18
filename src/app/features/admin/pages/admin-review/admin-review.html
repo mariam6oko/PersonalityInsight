@@ -1,0 +1,173 @@
+<app-page-band>
+  <h1>{{ slug() ? 'Edit the article' : 'Check and publish' }}</h1>
+  <p class="lead"><a routerLink="/admin">← Back to your articles</a></p>
+</app-page-band>
+
+<section class="page">
+  @if (loadError(); as error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (done(); as message) {
+    <div class="done" role="status">
+      <p>{{ message }}</p>
+      <p><a routerLink="/admin">Back to your articles</a></p>
+    </div>
+  } @else if (draft(); as d) {
+    @if (d.notes.length) {
+      <ul class="notes" aria-label="Import notes">
+        @for (note of d.notes; track note) {
+          <li>{{ note }}</li>
+        }
+      </ul>
+    }
+
+    <div class="layout">
+      <form class="fields" novalidate (submit)="$event.preventDefault()">
+        <label for="field-title">Title</label>
+        <input
+          #title
+          id="field-title"
+          type="text"
+          [attr.aria-invalid]="errorFor('title') ? true : null"
+          [attr.aria-describedby]="errorFor('title') ? 'error-title' : null"
+          [value]="d.title"
+          (input)="update({ title: title.value })"
+        />
+        @if (errorFor('title'); as message) {
+          <p id="error-title" class="field-error">{{ message }}</p>
+        }
+
+        <label for="field-description">Summary</label>
+        <textarea
+          #description
+          id="field-description"
+          rows="3"
+          [attr.aria-invalid]="errorFor('description') ? true : null"
+          [attr.aria-describedby]="
+            errorFor('description') ? 'error-description description-count' : 'description-count'
+          "
+          [value]="d.description"
+          (input)="update({ description: description.value })"
+        ></textarea>
+        @if (errorFor('description'); as message) {
+          <p id="error-description" class="field-error">{{ message }}</p>
+        }
+        <p id="description-count" class="hint">
+          {{ descriptionLength() }} characters ({{ descriptionRange.min }} to
+          {{ descriptionRange.max }} work best for search engines).
+        </p>
+
+        <label for="field-slug">Address</label>
+        <input
+          #slugField
+          id="field-slug"
+          type="text"
+          [attr.aria-invalid]="errorFor('slug') ? true : null"
+          [attr.aria-describedby]="errorFor('slug') ? 'error-slug slug-hint' : 'slug-hint'"
+          [value]="d.slug"
+          [readonly]="d.alreadyPublished"
+          (input)="update({ slug: slugField.value })"
+        />
+        @if (errorFor('slug'); as message) {
+          <p id="error-slug" class="field-error">{{ message }}</p>
+        }
+        <p id="slug-hint" class="hint">
+          /articles/{{ d.slug }}
+          @if (d.alreadyPublished) {
+            · fixed once published, so links keep working
+          }
+        </p>
+
+        <div class="topics" role="group" aria-labelledby="topics-label">
+          <span id="topics-label" class="label">Topics</span>
+          <app-topic-editor
+            [topics]="d.topics"
+            [busy]="suggesting()"
+            (topicsChange)="update({ topics: $event })"
+          />
+        </div>
+
+        @if (d.cover) {
+          <label for="field-cover-alt">Cover image description</label>
+          <input
+            #coverAlt
+            id="field-cover-alt"
+            type="text"
+            [attr.aria-invalid]="errorFor('cover-alt') ? true : null"
+            [attr.aria-describedby]="errorFor('cover-alt') ? 'error-cover-alt' : null"
+            [value]="d.cover.alt"
+            (input)="updateCoverAlt(coverAlt.value)"
+          />
+          @if (errorFor('cover-alt'); as message) {
+            <p id="error-cover-alt" class="field-error">{{ message }}</p>
+          }
+        }
+
+        <details class="body-editor" [open]="!!errorFor('body')">
+          <summary>Edit the text (Markdown)</summary>
+          <label class="visually-hidden" for="field-body">Article text in Markdown</label>
+          <textarea
+            #body
+            id="field-body"
+            rows="16"
+            [attr.aria-invalid]="errorFor('body') ? true : null"
+            [attr.aria-describedby]="errorFor('body') ? 'error-body' : null"
+            [value]="d.bodyMd"
+            (input)="update({ bodyMd: body.value })"
+          ></textarea>
+          @if (errorFor('body'); as message) {
+            <p id="error-body" class="field-error">{{ message }}</p>
+          }
+        </details>
+
+        @if (errors().length) {
+          <ul class="errors" role="alert">
+            @for (error of errors(); track error.message) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
+        }
+
+        <div class="actions">
+          @if (d.alreadyPublished) {
+            <button
+              class="button"
+              type="button"
+              [disabled]="saving() || suggesting()"
+              (click)="save('published')"
+            >
+              {{ saving() ? 'Updating…' : 'Update' }}
+            </button>
+            <p class="hint">To take it off the site, use “Unpublish” on your articles page.</p>
+          } @else {
+            <button
+              class="button"
+              type="button"
+              [disabled]="saving() || suggesting()"
+              (click)="save('published')"
+            >
+              {{ saving() ? 'Publishing…' : 'Publish' }}
+            </button>
+            <button class="link-button" type="button" [disabled]="saving()" (click)="save('draft')">
+              Save as draft
+            </button>
+          }
+        </div>
+      </form>
+
+      <section class="preview-column" aria-labelledby="preview-title">
+        <h2 id="preview-title" class="preview-title">Preview</h2>
+        <app-article-preview
+          [title]="d.title"
+          [description]="d.description"
+          [topics]="d.topics"
+          [bodyHtml]="bodyHtml()"
+          [coverUrl]="coverUrl()"
+          [coverAlt]="d.cover?.alt ?? ''"
+          [publishedAt]="previewDate"
+        />
+      </section>
+    </div>
+  } @else {
+    <p role="status">Loading…</p>
+  }
+</section>

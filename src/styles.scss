@@ -148,6 +148,23 @@ img {
   }
 }
 
+// Bouton qui a l'apparence d'un lien (action secondaire dans un texte)
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-accent-strong);
+  }
+}
+
 // Lien d'action secondaire : « Read the article → »
 .link-arrow {
   font-weight: 600;

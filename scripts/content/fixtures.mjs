@@ -2,7 +2,8 @@
 // (CI, tests de bout en bout, premier lancement) : jamais publiés en production (voir build-content.mjs).
 import sharp from 'sharp';
 
-const tag = (slug, name, color) => ({ tags: { slug, name, color } });
+let position = 0;
+const tag = (slug, name, color) => ({ position: position++, tags: { slug, name, color } });
 
 export const FIXTURE_ARTICLES = [
   {

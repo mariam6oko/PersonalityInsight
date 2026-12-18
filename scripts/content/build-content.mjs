@@ -36,6 +36,16 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const GENERATED_DIR = join(ROOT, 'src', 'app', 'features', 'articles', 'data', 'generated');
 const IMAGES_DIR = join(ROOT, 'public', 'content', 'illustrations');
 const IMAGES_URL = '/content/illustrations';
+const SUPABASE_CONFIG_FILE = join(
+  ROOT,
+  'src',
+  'app',
+  'core',
+  'supabase',
+  'supabase-config.generated.ts',
+);
+/** Adresse Supabase fictive des articles d'exemple (interceptée par les tests e2e). */
+const FIXTURE_SUPABASE_URL = 'https://fixtures.supabase.test';
 
 /** Largeur maximale des illustrations servies (px). */
 const MAX_IMAGE_WIDTH = 1600;
@@ -84,7 +94,7 @@ async function fetchRows(source) {
   const { data, error } = await supabase
     .from('articles')
     .select(
-      'slug, title, description, body_md, cover_image_path, cover_image_alt, published_at, updated_at, article_tags(tags(slug, name, color))',
+      'slug, title, description, body_md, cover_image_path, cover_image_alt, published_at, updated_at, article_tags(position, tags(slug, name, color))',
     )
     .eq('status', 'published')
     .lte('published_at', new Date().toISOString())
@@ -203,11 +213,11 @@ async function toArticle(row, source, processImg) {
       }
     : null;
 
-  const tags = (row.article_tags ?? [])
-    .map((link) => link.tags)
-    .filter(Boolean)
-    .map(({ slug, name, color }) => ({ slug, name, ...(color ? { color } : {}) }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  // Ordre du document (position) : le premier thème est le thème principal.
+  const tags = [...(row.article_tags ?? [])]
+    .filter((link) => link.tags)
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || a.tags.name.localeCompare(b.tags.name))
+    .map(({ tags: { slug, name, color } }) => ({ slug, name, ...(color ? { color } : {}) }));
 
   return {
     slug: assertSafeSlug(row.slug),
@@ -254,9 +264,31 @@ function writeGenerated(articles) {
   );
 }
 
+/**
+ * Configuration Supabase du navigateur (espace admin) : URL et clé publique, publiques par nature
+ * (la protection vient des règles RLS). Avec les articles d'exemple, une adresse fictive que les
+ * tests de bout en bout interceptent.
+ */
+function writeSupabaseConfig(source) {
+  const config =
+    source.kind === 'supabase'
+      ? { url: source.url, publishableKey: source.key }
+      : { url: FIXTURE_SUPABASE_URL, publishableKey: 'sb_publishable_fixture' };
+  mkdirSync(dirname(SUPABASE_CONFIG_FILE), { recursive: true });
+  writeFileSync(
+    SUPABASE_CONFIG_FILE,
+    `${HEADER}import type { SupabaseConfig } from './supabase-config.model';
+
+` +
+      `export const SUPABASE_CONFIG: SupabaseConfig = ${JSON.stringify(config, null, 2)};
+`,
+  );
+}
+
 async function main() {
   loadEnv();
   const source = chooseSource();
+  writeSupabaseConfig(source);
   const rows = await fetchRows(source);
 
   rmSync(IMAGES_DIR, { recursive: true, force: true });

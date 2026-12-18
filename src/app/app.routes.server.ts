@@ -3,9 +3,10 @@ import { PrerenderFallback, RenderMode, ServerRoute } from '@angular/ssr';
 import { ArticleService } from './features/articles/data/article.service';
 
 /**
- * Mode de rendu côté serveur : toutes les pages connues sont prérendues au build, y compris
- * chaque article et chaque page de la liste. Une adresse inconnue est rendue à la demande
- * et reçoit un vrai statut 404 (voir NotFound).
+ * Site statique (`outputMode: 'static'`, hébergé sur Vercel) : toutes les pages publiques sont
+ * prérendues au build, y compris chaque article et chaque page de la liste. L'admin est rendu
+ * dans le navigateur (index.csr.html). Une adresse inconnue reçoit 404.html avec un vrai statut
+ * 404 (copie de la page /404, voir scripts/build/finalize-static.mjs).
  */
 export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Prerender },
@@ -13,7 +14,7 @@ export const serverRoutes: ServerRoute[] = [
   {
     path: 'articles/page/:page',
     renderMode: RenderMode.Prerender,
-    fallback: PrerenderFallback.Server,
+    fallback: PrerenderFallback.None,
     async getPrerenderParams() {
       const pages = inject(ArticleService).pageCount();
       return Array.from({ length: pages - 1 }, (_, i) => ({ page: String(i + 2) }));
@@ -22,7 +23,7 @@ export const serverRoutes: ServerRoute[] = [
   {
     path: 'articles/:slug',
     renderMode: RenderMode.Prerender,
-    fallback: PrerenderFallback.Server,
+    fallback: PrerenderFallback.None,
     async getPrerenderParams() {
       return inject(ArticleService)
         .all()
@@ -33,6 +34,9 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'how-its-made', renderMode: RenderMode.Prerender },
   { path: 'behind-the-types', renderMode: RenderMode.Prerender },
   { path: 'sources', renderMode: RenderMode.Prerender },
-  // Adresse inconnue : rendue à la demande, avec un vrai statut 404
-  { path: '**', renderMode: RenderMode.Server, status: 404 },
+  { path: '404', renderMode: RenderMode.Prerender },
+  { path: 'admin/**', renderMode: RenderMode.Client },
+  { path: 'admin', renderMode: RenderMode.Client },
+  // Adresse inconnue : 404.html côté Vercel ; dans le navigateur, la route « ** » affiche NotFound
+  { path: '**', renderMode: RenderMode.Client },
 ];
