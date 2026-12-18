@@ -1,0 +1,18 @@
+<article class="item" [class]="mainTopicClass()">
+  @if (headingLevel() === 2) {
+    <h2 class="item__title">
+      <a [routerLink]="link()">{{ article().title }}</a>
+    </h2>
+  } @else {
+    <h3 class="item__title">
+      <a [routerLink]="link()">{{ article().title }}</a>
+    </h3>
+  }
+  <p class="item__description">{{ article().description }}</p>
+  <app-article-dates
+    [publishedAt]="article().publishedAt"
+    [updatedAt]="article().updatedAt"
+    [readingMinutes]="article().readingMinutes"
+  />
+  <app-topic-list [tags]="article().tags" />
+</article>

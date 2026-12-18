@@ -21,10 +21,10 @@ export const routes: Routes = [
     ...seo(''),
   },
   {
+    // Liste paginée et pages article : titres et balises SEO fournis par des resolvers
     path: 'articles',
-    loadComponent: () =>
-      import('./features/articles/pages/article-list/article-list').then((m) => m.ArticleList),
-    ...seo('articles'),
+    loadChildren: () =>
+      import('./features/articles/articles.routes').then((m) => m.ARTICLES_ROUTES),
   },
   {
     path: 'about',

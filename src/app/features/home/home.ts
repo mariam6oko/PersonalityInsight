@@ -1,16 +1,24 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PageBand } from '../../shared/components/page-band/page-band';
+import { ArticleListItem } from '../articles/components/article-list-item/article-list-item';
+import { ArticleService } from '../articles/data/article.service';
 import { HomeCard } from './home-card.model';
 
-/** Page d'accueil : accroche, accès aux rubriques, derniers articles (étape 3). */
+/** Nombre d'articles récents affichés sur l'accueil. */
+const LATEST_COUNT = 3;
+
+/** Page d'accueil : accroche, accès aux rubriques, derniers articles. */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink],
+  imports: [RouterLink, PageBand, ArticleListItem],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home {
+  protected readonly latest = inject(ArticleService).latest(LATEST_COUNT);
+
   protected readonly cards: readonly HomeCard[] = [
     {
       title: 'About me',

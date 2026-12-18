@@ -15,7 +15,9 @@ Site de publication des articles MBTI / Objective Personality rédigés avec la 
   et un espace `/admin` (non listé dans le menu) pour écrire, importer et publier les articles.
   Plus tard : comptes lecteurs et commentaires.
 - **Données : Supabase** (Postgres, authentification, stockage des illustrations, règles d'accès
-  RLS). Pas de serveur à écrire : le front Angular parle directement à Supabase.
+  RLS). Pas de serveur à écrire. Les articles publiés sont lus **au build** par
+  `scripts/content/build-content.mjs` et figés dans le site (aucune requête vers Supabase
+  pendant la visite) ; seul l'espace admin parlera directement à Supabase.
   Les visiteurs lisent les articles publiés ; seule l'admin écrit. La sécurité repose sur les
   règles RLS côté Supabase, le guard Angular n'est qu'un confort d'interface.
 - **Référencement (SEO) indispensable** : les pages publiques sont prérendues au build (Angular
@@ -86,8 +88,8 @@ Utiliser la dernière version stable d'Angular et ses API modernes :
 ## Styles
 
 - Direction visuelle « Éditorial sobre » : suivre la skill projet `design` (méthode et checklist :
-  skill globale `design-review`) (papier, encre, une seule
-  couleur d'accent sarcelle, Newsreader + Source Sans 3 auto-hébergées).
+  skill globale `design-review`) (papier, titres à l'encre sarcelle, bandeau et thèmes en
+  pastel, une seule couleur d'accent interactive, Newsreader + Source Sans 3 auto-hébergées).
 
 - SCSS. Design tokens (couleurs, espacements, typographie) en variables CSS dans `src/styles/`.
 - Mobile-first. Pas de `!important`, pas de `::ng-deep`.
@@ -121,10 +123,14 @@ Utiliser la dernière version stable d'Angular et ses API modernes :
 
 ## Configuration et secrets
 
-- Côté front, seules l'URL Supabase et la clé publique (`anon`) sont utilisées : elles sont
-  publiques par nature, la protection vient des règles RLS.
-- La clé `service_role` de Supabase et le jeton Vercel ne vont **jamais** dans le code du front :
-  uniquement dans les variables d'environnement de Vercel ou de GitHub Actions.
+- Côté front, seules l'URL Supabase et la clé publique (`SUPABASE_PUBLISHABLE_KEY`, ex-clé `anon`)
+  sont utilisées : elles sont publiques par nature, la protection vient des règles RLS.
+- La clé secrète de Supabase (`sb_secret_…`, ex-`service_role`) et le jeton Vercel ne vont
+  **jamais** dans le code du front : uniquement dans les variables d'environnement de Vercel ou
+  de GitHub Actions.
+- Le bouton « Publier » de l'admin n'appelle **pas** le deploy hook Vercel depuis le navigateur
+  (son URL est secrète) : il passe par une fonction côté serveur (Supabase Edge Function ou
+  fonction Vercel) qui vérifie que l'utilisatrice est administratrice.
 - Valeurs locales dans `.env` (non versionné) ; `.env.example` liste les variables attendues.
 - Toute modification du schéma passe par un fichier SQL dans `supabase/migrations/`.
 - URL, nom du site et métadonnées des pages : `src/app/core/seo/site.config.ts` et `pages.ts`

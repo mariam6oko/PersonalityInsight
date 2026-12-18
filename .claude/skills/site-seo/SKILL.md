@@ -29,13 +29,18 @@ Node les exécute directement depuis le générateur.
 4. `pages.spec.ts` vérifie automatiquement : titre complet ≤ 60 caractères, description de
    120 à 160 caractères et unique, chemin en kebab-case.
 
-## Articles (étape 3)
+## Articles
 
-- Slug en kebab-case dérivé du titre, figé après publication.
-- JSON-LD `Article` (`headline`, `datePublished`, `dateModified`, `author`, `image`).
-- Articles publiés ajoutés au sitemap et à `llms.txt` par le générateur, au build.
+- Données figées au build par `scripts/content/build-content.mjs` (Supabase → `features/articles/data/generated/`).
+- Titre, description, Open Graph `article`, `og:image` 1200 × 630, JSON-LD `BlogPosting` :
+  resolvers de `features/articles/articles.resolvers.ts` → `data.seo` (`core/seo/page-seo.model.ts`),
+  lu par `SeoTitleStrategy`.
+- Prérendu : `getPrerenderParams` dans `app.routes.server.ts` (articles et pages de liste
+  `/articles/page/N`) ; slug inconnu → 404 (statut posé par `NotFound`).
+- Sitemap (avec `lastmod`) et `llms.txt` (section « Articles ») générés à partir de l'index figé.
+- Slug en kebab-case dérivé du titre, figé après publication (contrainte SQL).
 - Rédaction « citable » (skill `geo`) : réponse d'abord, intertitres en questions, sources liées,
-  encadré « Key takeaways ».
+  section « Key takeaways » en tête (mise en encadré automatiquement au build).
 
 ## Décisions prises
 
@@ -43,7 +48,8 @@ Node les exécute directement depuis le générateur.
   choix de Mariam) ; `/admin` interdit à tous.
 - `SITE_URL` provisoire (`https://personality-lens.vercel.app`) : à remplacer par le vrai domaine,
   et l'ajouter à `NG_ALLOWED_HOSTS` dans Vercel.
-- Reste à faire : image `og:image` par défaut 1200 × 630 px.
+- Reste à faire : image `og:image` par défaut 1200 × 630 px ; auteur des articles dans le JSON-LD
+  (Organization provisoire).
 
 ## Vérifier
 

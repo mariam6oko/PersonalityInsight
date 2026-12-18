@@ -61,6 +61,9 @@ test.describe('main navigation', () => {
 
   test('focus moves to the main content after navigating', async ({ page, isMobile }) => {
     await page.goto('/');
+    // Attendre qu'Angular ait pris la main sur la page prérendue : un clic plus tôt
+    // déclenche un chargement complet, où le focus reste (à raison) en haut de page.
+    await page.waitForLoadState('networkidle');
     if (isMobile) {
       await page.getByRole('button', { name: 'Open menu' }).click();
     }

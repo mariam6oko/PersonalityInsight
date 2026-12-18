@@ -1,12 +1,12 @@
-<section class="hero page">
+<app-page-band class="hero">
   <h1>Why do we keep tripping over the same everyday problems?</h1>
-  <p class="lead prose">
+  <p class="lead">
     Personality Lens connects ordinary situations — at work, at home, between friends — to the way
     different personality types think and decide. Each article starts from a real problem and uses
     MBTI and Objective Personality to make sense of it.
   </p>
   <a class="button" routerLink="/articles">Read the articles</a>
-</section>
+</app-page-band>
 
 <section class="page home-sections" aria-labelledby="discover-title">
   <h2 id="discover-title">Discover the project</h2>
@@ -22,8 +22,19 @@
   </ul>
 
   <h2>Latest articles</h2>
-  <p class="empty">
-    The first articles are on their way. In the meantime, find out
-    <a routerLink="/how-its-made">how they are made</a>.
-  </p>
+  @if (latest.length) {
+    <ol class="latest" role="list">
+      @for (article of latest; track article.slug) {
+        <li>
+          <app-article-list-item [article]="article" [headingLevel]="3" />
+        </li>
+      }
+    </ol>
+    <p><a class="link-arrow" routerLink="/articles">All articles</a></p>
+  } @else {
+    <p class="empty">
+      The first articles are on their way. In the meantime, find out
+      <a routerLink="/how-its-made">how they are made</a>.
+    </p>
+  }
 </section>

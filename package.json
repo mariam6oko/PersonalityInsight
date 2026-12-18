@@ -7,17 +7,22 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "test:ci": "ng test --watch=false --coverage",
+    "test:ci": "ng test --watch=false --coverage && npm run test:scripts",
+    "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
     "e2e": "playwright test",
     "lint": "ng lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "docs": "node scripts/docs/build-docs.mjs",
+    "content": "node scripts/content/build-content.mjs",
+    "content:fixtures": "node scripts/content/build-content.mjs --fixtures",
     "seo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seo/generate-seo-files.mjs",
-    "prebuild": "npm run seo",
-    "prestart": "npm run seo",
+    "prebuild": "npm run content && npm run seo",
+    "prestart": "npm run content && npm run seo",
     "serve:ssr:personality-insight": "node dist/personality-insight/server/server.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "pretest": "npm run content:fixtures",
+    "pretest:ci": "npm run content:fixtures"
   },
   "lint-staged": {
     "*.{ts,html}": [
@@ -39,6 +44,7 @@
     "@angular/ssr": "^22.3.2",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@supabase/supabase-js": "^2.120.1",
     "express": "^5.1.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
@@ -61,7 +67,9 @@
     "husky": "^9.1.7",
     "jsdom": "^31.0.0",
     "lint-staged": "^17.7.0",
+    "marked": "^18.4.2",
     "prettier": "^3.8.1",
+    "sharp": "^0.35.6",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0"

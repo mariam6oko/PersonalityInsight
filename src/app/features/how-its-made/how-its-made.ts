@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { PageBand } from '../../shared/components/page-band/page-band';
 import { SourceList } from '../../shared/components/source-list/source-list';
 import { Source } from '../../shared/models/source.model';
 import { EditorialStep } from './editorial-step.model';
@@ -6,7 +7,7 @@ import { EditorialStep } from './editorial-step.model';
 /** Page « How it's made » : la démarche éditoriale et l'usage de l'IA. */
 @Component({
   selector: 'app-how-its-made',
-  imports: [SourceList],
+  imports: [PageBand, SourceList],
   templateUrl: './how-its-made.html',
   styleUrl: './how-its-made.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

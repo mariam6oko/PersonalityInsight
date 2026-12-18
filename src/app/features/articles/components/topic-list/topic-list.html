@@ -1,0 +1,7 @@
+@if (topics().length) {
+  <ul class="topics" aria-label="Topics">
+    @for (topic of topics(); track topic.slug) {
+      <li class="topic" [class]="topic.cssClass">{{ topic.name }}</li>
+    }
+  </ul>
+}

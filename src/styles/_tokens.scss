@@ -13,6 +13,9 @@
   --color-accent-strong: #0a524f;
   --color-on-accent: #ffffff;
   --color-focus: #0f6e6a;
+  --color-heading: #134e4a; // encre sarcelle des titres (9,1:1 sur papier)
+  --color-band: #e3f1ed; // bandeau pastel sarcelle en tête de page
+  --color-band-text: #2d5e59; // chapeau sur le bandeau (6,3:1)
 
   // Typographie : polices auto-hébergées (@fontsource-variable), repli système
   --font-heading: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
@@ -46,5 +49,8 @@
     --color-accent-strong: #8ad0ca;
     --color-on-accent: #0b1f1e;
     --color-focus: #5fb8b1;
+    --color-heading: #a8dcd5;
+    --color-band: #16302d;
+    --color-band-text: #c4e3de;
   }
 }
