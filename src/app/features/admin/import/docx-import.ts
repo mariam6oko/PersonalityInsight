@@ -25,7 +25,10 @@ const EXTENSIONS: Readonly<Record<string, string>> = {
 
 /** Convertit un fichier Word (.docx) en Markdown, avec ses images. */
 export async function importDocx(file: Blob): Promise<ImportedDocument> {
-  const mammoth = await import('mammoth');
+  // mammoth est un module CommonJS : selon l'outil qui le charge (serveur de dev, build, tests),
+  // ses fonctions arrivent directement ou sous « default ».
+  const module = await import('mammoth');
+  const mammoth = module.images ? module : module.default;
   const images: DraftImage[] = [];
   const notes: string[] = [];
 
