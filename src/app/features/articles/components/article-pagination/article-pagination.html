@@ -1,0 +1,15 @@
+@if (totalPages() > 1) {
+  <nav class="pagination" aria-label="Article pages">
+    <span class="pagination__newer">
+      @if (newer(); as link) {
+        <a [routerLink]="link" rel="prev">← Newer articles</a>
+      }
+    </span>
+    <span class="pagination__status">Page {{ page() }} of {{ totalPages() }}</span>
+    <span class="pagination__older">
+      @if (older(); as link) {
+        <a [routerLink]="link" rel="next">Older articles →</a>
+      }
+    </span>
+  </nav>
+}

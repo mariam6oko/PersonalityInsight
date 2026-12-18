@@ -1,0 +1,18 @@
+.article__cover {
+  display: block;
+  width: 100%;
+  max-width: var(--width-prose);
+  height: auto;
+  margin: 0 0 var(--space-4);
+  border: var(--rule);
+}
+
+.article__footer {
+  margin-top: var(--space-5);
+  padding-top: var(--space-3);
+  border-top: var(--rule);
+
+  a {
+    font-weight: 600;
+  }
+}

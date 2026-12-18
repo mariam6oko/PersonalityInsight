@@ -1,0 +1,10 @@
+// Ligne de métadonnées : éléments séparés par un point médian
+.dates {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+
+  span + span::before {
+    content: ' · ';
+  }
+}

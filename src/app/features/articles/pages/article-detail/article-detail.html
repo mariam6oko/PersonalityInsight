@@ -1,0 +1,30 @@
+<app-page-band>
+  <h1>{{ article().title }}</h1>
+  <p class="lead">{{ article().description }}</p>
+  <app-article-dates
+    [publishedAt]="article().publishedAt"
+    [updatedAt]="article().updatedAt"
+    [readingMinutes]="article().readingMinutes"
+    [withTime]="true"
+  />
+  <app-topic-list [tags]="article().tags" />
+</app-page-band>
+
+<article class="page article">
+  @if (article().cover; as cover) {
+    <img
+      class="article__cover"
+      [ngSrc]="cover.src"
+      [width]="cover.width"
+      [height]="cover.height"
+      [alt]="cover.alt"
+      priority
+    />
+  }
+
+  <div class="article-body prose" [innerHTML]="article().bodyHtml"></div>
+
+  <footer class="article__footer prose">
+    <a routerLink="/articles">← All articles</a>
+  </footer>
+</article>

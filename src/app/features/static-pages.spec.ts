@@ -1,8 +1,7 @@
-import { Type } from '@angular/core';
+import { RESPONSE_INIT, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { About } from './about/about';
-import { ArticleList } from './articles/pages/article-list/article-list';
 import { HowItsMade } from './how-its-made/how-its-made';
 import { NotFound } from './not-found/not-found';
 import { BehindTheTypes } from './behind-the-types/behind-the-types';
@@ -55,15 +54,23 @@ describe('Static pages', () => {
     expect(links.some((url) => url.startsWith('https://www.youtube.com/'))).toBe(true);
   });
 
-  it('Articles should show an empty state for now', async () => {
-    const el = await render(ArticleList);
-
-    expect(el.querySelector('h1')?.textContent).toBe('Articles');
-  });
-
   it('Not found should link back home', async () => {
     const el = await render(NotFound);
 
     expect(el.querySelector('a')?.getAttribute('href')).toBe('/');
+  });
+});
+
+describe('NotFound', () => {
+  it('should set the 404 status when rendered on the server', async () => {
+    const response: ResponseInit = { status: 200 };
+    await TestBed.configureTestingModule({
+      imports: [NotFound],
+      providers: [provideRouter([]), { provide: RESPONSE_INIT, useValue: response }],
+    }).compileComponents();
+
+    TestBed.createComponent(NotFound);
+
+    expect(response.status).toBe(404);
   });
 });

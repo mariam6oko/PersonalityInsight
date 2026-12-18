@@ -1,0 +1,32 @@
+<form class="filters" role="search" aria-label="Articles" (submit)="$event.preventDefault()">
+  <div class="filters__field">
+    <label for="article-filter-by">Search by</label>
+    <select #field id="article-filter-by" (change)="setField(field.value)">
+      <option value="title" [selected]="filter().field === 'title'">Title</option>
+      <option value="topic" [selected]="filter().field === 'topic'">Topic</option>
+    </select>
+  </div>
+
+  <div class="filters__value">
+    <label for="article-filter-value">Search</label>
+    <input
+      #value
+      id="article-filter-value"
+      type="search"
+      autocomplete="off"
+      [attr.list]="suggestions()"
+      [placeholder]="placeholder()"
+      [value]="filter().value"
+      (input)="setValue(value.value)"
+    />
+    <datalist id="article-topic-names">
+      @for (name of topicNames(); track name) {
+        <option [value]="name"></option>
+      }
+    </datalist>
+  </div>
+
+  @if (active()) {
+    <button type="button" class="filters__clear" (click)="clear()">Clear</button>
+  }
+</form>

@@ -1,8 +1,60 @@
-<section class="page prose">
+<app-page-band>
   <h1>Articles</h1>
-  <p class="lead">The first articles are being edited. They will appear here very soon.</p>
-  <p>
-    Meanwhile, you can read <a routerLink="/how-its-made">how they are made</a> or explore
-    <a routerLink="/behind-the-types">what lies behind personality types</a>.
+  @if (isFirstPage()) {
+    <p class="lead">
+      Everyday problems at work, at home and between friends, explained through MBTI and Objective
+      Personality. Newest first.
+    </p>
+  } @else {
+    <p class="lead">Page {{ listPage().page }} of {{ listPage().totalPages }}.</p>
+  }
+</app-page-band>
+
+<section class="page">
+  @if (hasArticles) {
+    <app-article-filters
+      [filter]="filter()"
+      [topicNames]="topicNames"
+      (filterChange)="update($event)"
+    />
+  }
+
+  <p class="results" aria-live="polite">
+    @if (filtering()) {
+      {{ resultLabel() }}
+    }
   </p>
+
+  @if (filtering()) {
+    @if (results().length) {
+      <ol class="articles" role="list">
+        @for (article of results(); track article.slug) {
+          <li>
+            <app-article-list-item [article]="article" />
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="prose">
+        No article matches your search. Try another word, or switch between title and topic.
+      </p>
+    }
+  } @else if (listPage().articles.length) {
+    <ol class="articles" role="list">
+      @for (article of listPage().articles; track article.slug) {
+        <li>
+          <app-article-list-item [article]="article" />
+        </li>
+      }
+    </ol>
+    <app-article-pagination [page]="listPage().page" [totalPages]="listPage().totalPages" />
+  } @else {
+    <div class="prose">
+      <p>The first articles are being edited. They will appear here very soon.</p>
+      <p>
+        Meanwhile, you can read <a routerLink="/how-its-made">how they are made</a> or explore
+        <a routerLink="/behind-the-types">what lies behind personality types</a>.
+      </p>
+    </div>
+  }
 </section>

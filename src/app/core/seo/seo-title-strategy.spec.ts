@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
 import { TitleStrategy, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { SeoTitleStrategy, canonicalUrl } from './seo-title-strategy';
+import { SeoTitleStrategy, absoluteUrl, canonicalUrl } from './seo-title-strategy';
 import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from './site.config';
 
 @Component({ template: '' })
@@ -87,6 +87,80 @@ describe('SeoTitleStrategy', () => {
     expect(meta('name="robots"')).toBe('noindex');
     expect(canonical()).toBeUndefined();
     expect(jsonLd()).toBeNull();
+  });
+});
+
+describe('SeoTitleStrategy with page SEO data', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          {
+            path: 'post',
+            title: 'Post',
+            component: Dummy,
+            data: {
+              description: 'Fallback.',
+              seo: {
+                description: 'A post.',
+                schemaType: 'BlogPosting',
+                ogType: 'article',
+                image: '/content/share.jpg',
+                imageAlt: 'A share image',
+                publishedTime: '2026-12-10T09:30:00.000Z',
+                structuredData: { headline: 'Post' },
+              },
+            },
+          },
+          { path: 'plain', component: Dummy },
+        ]),
+        { provide: TitleStrategy, useClass: SeoTitleStrategy },
+      ],
+    });
+  });
+
+  const meta = (selector: string) => TestBed.inject(Meta).getTag(selector)?.getAttribute('content');
+
+  it('should use the article description, type, image and dates', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/post');
+
+    const script = TestBed.inject(DOCUMENT).head.querySelector(
+      'script[type="application/ld+json"]',
+    );
+    const page = (
+      JSON.parse(script?.textContent ?? '{}') as { '@graph': Record<string, unknown>[] }
+    )['@graph'][1];
+    expect(meta('name="description"')).toBe('A post.');
+    expect(meta('property="og:type"')).toBe('article');
+    expect(meta('property="og:image"')).toBe(`${SITE_URL}/content/share.jpg`);
+    expect(meta('name="twitter:card"')).toBe('summary_large_image');
+    expect(meta('property="og:image:alt"')).toBe('A share image');
+    expect(meta('property="og:image:width"')).toBe('1200');
+    expect(meta('property="article:published_time"')).toBe('2026-12-10T09:30:00.000Z');
+    expect(page['@type']).toBe('BlogPosting');
+    expect(page['headline']).toBe('Post');
+  });
+
+  it('should remove the article tags when leaving the article', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/post');
+
+    await harness.navigateByUrl('/plain');
+
+    expect(meta('property="og:image"')).toBeUndefined();
+    expect(meta('property="og:image:alt"')).toBeUndefined();
+    expect(meta('property="article:published_time"')).toBeUndefined();
+    expect(meta('property="og:type"')).toBe('website');
+    expect(meta('name="twitter:card"')).toBe('summary');
+  });
+});
+
+describe('absoluteUrl', () => {
+  it('should prefix site paths and keep full URLs', () => {
+    expect(absoluteUrl('/content/a.jpg')).toBe(`${SITE_URL}/content/a.jpg`);
+    expect(absoluteUrl('https://example.org/a.jpg')).toBe('https://example.org/a.jpg');
   });
 });
 

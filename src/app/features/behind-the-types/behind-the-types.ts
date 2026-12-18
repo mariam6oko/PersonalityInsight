@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { PageBand } from '../../shared/components/page-band/page-band';
 import { SourceList } from '../../shared/components/source-list/source-list';
 import { Source } from '../../shared/models/source.model';
 
 /** Page « Behind the types » : Jung, le MBTI, OPS et l'état de la recherche sur la typologie. */
 @Component({
   selector: 'app-behind-the-types',
-  imports: [SourceList],
+  imports: [PageBand, SourceList],
   templateUrl: './behind-the-types.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

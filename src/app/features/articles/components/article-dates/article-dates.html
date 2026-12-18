@@ -1,0 +1,14 @@
+<p class="dates">
+  <span>
+    Published
+    <time [attr.datetime]="publishedAt()">{{ publishedAt() | date: format() : 'UTC' }}</time>
+  </span>
+  @if (wasUpdated()) {
+    <span>
+      Updated <time [attr.datetime]="updatedAt()">{{ updatedAt() | date: format() : 'UTC' }}</time>
+    </span>
+  }
+  @if (readingMinutes(); as minutes) {
+    <span>{{ minutes }} min read</span>
+  }
+</p>

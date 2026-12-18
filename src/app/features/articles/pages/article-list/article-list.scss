@@ -1,0 +1,21 @@
+// Liste à filets, ouverte par un filet fort
+.articles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--rule-strong);
+
+  li {
+    margin: 0;
+  }
+}
+
+// Nombre de résultats, annoncé aux lecteurs d'écran (zone vivante toujours présente)
+.results {
+  margin: var(--space-3) 0;
+  color: var(--color-text-muted);
+
+  &:empty {
+    margin: 0;
+  }
+}

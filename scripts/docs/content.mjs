@@ -45,6 +45,24 @@ export const functionalDoc = {
       changes:
         'Nouvelle identité visuelle « Éditorial sobre » : papier, encre, une couleur d’accent (sarcelle), titres en serif Newsreader, en-tête façon bandeau de journal, listes à filets au lieu de cartes.',
     },
+    {
+      version: '0.6',
+      date: '18/12/2026',
+      changes:
+        'Étape 3 : lecture des articles. Liste paginée du plus récent au plus ancien (10 par page), page article avec dates de publication et de mise à jour, temps de lecture, thèmes et illustrations ; trois derniers articles sur l’accueil ; page 404 pour un article inconnu.',
+    },
+    {
+      version: '0.7',
+      date: '18/12/2026',
+      changes:
+        'Identité visuelle plus colorée : titres à l’encre sarcelle, bandeau pastel en tête de chaque page, thèmes des articles en étiquettes pastel (une couleur par thème, attribuée automatiquement) et liseré de couleur dans les listes.',
+    },
+    {
+      version: '0.8',
+      date: '18/12/2026',
+      changes:
+        'Recherche sur la page Articles : une liste déroulante pour choisir le critère (Title ou Topic) et une zone de saisie pour la valeur ; filtrage pendant la frappe, sur tous les articles, filtre conservé dans l’adresse.',
+    },
   ],
   sections: [
     { type: 'h1', text: '1. Objet du site' },
@@ -84,10 +102,10 @@ export const functionalDoc = {
       headers: ['Page', 'Contenu'],
       widths: [1.6, 6],
       rows: [
-        ['Home', 'Accroche du site et derniers articles publiés.'],
+        ['Home', 'Accroche du site, accès aux rubriques et trois derniers articles publiés.'],
         [
           'Articles',
-          'Liste des articles (filtre par thème ou type, recherche) et page de chaque article : titre, date, illustrations, texte, sources.',
+          'Liste paginée des articles publiés et page de chaque article (voir section 5). Filtre par thème et recherche : plus tard.',
         ],
         [
           'About me',
@@ -104,7 +122,7 @@ export const functionalDoc = {
         ],
         [
           'Admin',
-          'Espace d’administration, accessible par l’adresse `/admin` et absent du menu (voir section 5).',
+          'Espace d’administration, accessible par l’adresse `/admin` et absent du menu (voir section 6).',
         ],
       ],
     },
@@ -126,13 +144,44 @@ export const functionalDoc = {
       text: 'La page rappelle que le métier de journaliste évolue et que de nombreux journalistes utilisent déjà l’IA, avec des liens vers des sources sur ce sujet.',
     },
 
-    { type: 'h1', text: '5. Mode administration' },
-    { type: 'h2', text: '5.1 Connexion' },
+    { type: 'h1', text: '5. Lecture des articles' },
+    { type: 'h2', text: '5.1 Liste des articles' },
+    {
+      type: 'ul',
+      items: [
+        'Adresse `/articles` : les articles publiés, **du plus récent au plus ancien**.',
+        'Pour chaque article : titre (lien vers l’article), chapeau, date de publication, mention « Updated » si l’article a été modifié ensuite, temps de lecture estimé et thèmes en étiquettes pastel.',
+        '**Pagination** : 10 articles par page. Les pages suivantes ont leur propre adresse (`/articles/page/2`, `/articles/page/3`…) et des liens « Newer articles » / « Older articles ».',
+        '**Recherche** : une liste déroulante « Search by » propose deux critères, **Title** (le titre) ou **Topic** (le nom d’un thème), et une zone de saisie reçoit la valeur. Les résultats se mettent à jour pendant la frappe et portent sur **tous** les articles, pas seulement la page affichée ; la pagination est masquée pendant la recherche et le nombre d’articles trouvés s’affiche. En mode Topic, les noms des thèmes existants sont proposés pendant la saisie. Un lien « Clear » vide la recherche.',
+        'Règles de recherche : majuscules et accents ignorés ; en mode Title, chaque mot saisi doit figurer dans le titre ; en mode Topic, le texte saisi doit figurer dans le nom d’au moins un thème de l’article.',
+        'La recherche est gardée dans l’adresse (`/articles?q=plan`, `/articles?by=topic&q=work`) : on peut la partager ou la mettre en favori.',
+        'Tant qu’aucun article n’est publié, la page affiche un message d’attente (sans zone de recherche).',
+      ],
+    },
+    { type: 'h2', text: '5.2 Page d’un article' },
+    {
+      type: 'ul',
+      items: [
+        'Adresse `/articles/<slug>`, par exemple `/articles/why-your-manager-keeps-changing-the-plan`.',
+        'Titre, chapeau, puis la ligne de dates : « Published 10 December 2026 at 09:30 UTC · Updated 14 December 2026 at 16:05 UTC · 4 min read ».',
+        'Illustration principale (si elle existe), puis le texte de l’article. Une section « Key takeaways » placée en tête du texte est mise en valeur dans un encadré.',
+        'Lien « All articles » en bas de page.',
+        'Une adresse d’article inconnue affiche la page « Page not found », sans changer l’adresse.',
+      ],
+    },
+    { type: 'h2', text: '5.3 Accueil' },
+    {
+      type: 'p',
+      text: 'La section « Latest articles » de l’accueil montre les trois derniers articles publiés et un lien vers la liste complète.',
+    },
+
+    { type: 'h1', text: '6. Mode administration' },
+    { type: 'h2', text: '6.1 Connexion' },
     {
       type: 'p',
       text: 'Seule l’administratrice peut se connecter. Toute personne non connectée qui ouvre `/admin` est renvoyée vers la page de connexion.',
     },
-    { type: 'h2', text: '5.2 Gestion des articles' },
+    { type: 'h2', text: '6.2 Gestion des articles' },
     {
       type: 'ul',
       items: [
@@ -142,7 +191,7 @@ export const functionalDoc = {
         'Passage de **brouillon** à **publié**, et inversement.',
       ],
     },
-    { type: 'h2', text: '5.3 Import par glisser-déposer' },
+    { type: 'h2', text: '6.3 Import par glisser-déposer' },
     {
       type: 'p',
       text: 'L’administratrice dépose un fichier Word ou PDF dans la zone d’import. Le fichier est converti dans le navigateur, puis l’éditeur s’ouvre prérempli (titre, texte, images). Elle relit et enregistre l’article en brouillon.',
@@ -154,23 +203,30 @@ export const functionalDoc = {
         '**PDF** : seul le texte est repris ; la mise en forme est à refaire dans l’éditeur.',
       ],
     },
-    { type: 'h2', text: '5.4 Publication' },
+    { type: 'h2', text: '6.4 Publication' },
     {
       type: 'p',
       text: 'Publier un article déclenche la régénération du site : l’article est en ligne au bout de quelques minutes.',
     },
 
-    { type: 'h1', text: '6. Règles de gestion' },
+    { type: 'h1', text: '7. Règles de gestion' },
     {
       type: 'ul',
       items: [
         'Un article est soit en brouillon, soit publié. Seuls les articles publiés sont visibles des visiteurs.',
-        'Chaque article a un identifiant d’adresse unique (slug), utilisé dans son URL.',
+        'Chaque article a un identifiant d’adresse unique (slug) : minuscules, chiffres et tirets, 80 caractères au plus. Il ne doit plus changer après la publication.',
+        'Un article publié a forcément une date de publication. Un article dont la date de publication est dans le futur n’apparaît pas encore.',
+        'Trois dates sont conservées : création, première publication et dernière modification (mise à jour automatiquement). La mention « Updated » n’apparaît que si la modification a lieu plus d’une heure après la publication.',
+        'Les heures sont affichées en temps universel (UTC), identiques pour tous les lecteurs.',
+        'Chaque thème reçoit automatiquement une couleur pastel à sa création : la moins utilisée de la palette de 8 (sauge, pêche, bleu ciel, lavande, rose, sable, menthe, lilas). Les 8 premiers thèmes ont donc tous une couleur différente ; au-delà, des couleurs se répètent. Un thème garde sa couleur pour toujours. Son nom reste toujours écrit : la couleur aide à repérer, elle ne porte pas seule le sens.',
+        'Dans les listes, le liseré coloré à gauche d’un article reprend la couleur de son premier thème (ordre alphabétique pour l’instant).',
+        'Une illustration a forcément un texte alternatif (description pour les lecteurs d’écran).',
+        'Le site n’interroge pas la base pendant la visite : les articles sont lus et figés au moment de la publication (régénération du site). Un article modifié n’apparaît donc en ligne qu’après la régénération.',
         'Seule l’administratrice peut créer, modifier ou supprimer un article ou une illustration.',
       ],
     },
 
-    { type: 'h1', text: '7. Évolutions prévues' },
+    { type: 'h1', text: '8. Évolutions prévues' },
     {
       type: 'ul',
       items: [
@@ -179,7 +235,7 @@ export const functionalDoc = {
       ],
     },
 
-    { type: 'h1', text: '8. État d’avancement' },
+    { type: 'h1', text: '9. État d’avancement' },
     {
       type: 'table',
       headers: ['Étape', 'Contenu', 'Statut'],
@@ -187,7 +243,11 @@ export const functionalDoc = {
       rows: [
         ['1', 'Configuration du projet et socle technique', 'Fait'],
         ['2', 'Mise en page, menu et pages fixes', 'Fait'],
-        ['3', 'Lecture des articles (liste, page article, référencement)', 'À faire'],
+        [
+          '3',
+          'Lecture des articles (liste paginée, page article, référencement)',
+          'Fait (migration Supabase à exécuter)',
+        ],
         ['4', 'Administration et import Word/PDF', 'À faire'],
         ['5', 'Comptes lecteurs et commentaires', 'Plus tard'],
       ],
@@ -243,22 +303,45 @@ export const technicalDoc = {
       changes:
         'CI : robots.txt, sitemap.xml et llms.txt générés aussi avant `npm start` (script prestart), car les tests e2e de la CI démarrent le serveur de dev sur un dépôt vierge ; actions GitHub checkout et setup-node en v5 ; rapport HTML Playwright conservé en cas d’échec.',
     },
+    {
+      version: '0.8',
+      date: '18/12/2026',
+      changes:
+        'Étape 3 : migration Supabase (tables articles, tags, article_tags, admins, règles RLS, bucket illustrations) ; script `build-content.mjs` qui fige les articles publiés au build (Markdown → HTML, images en WebP + image de partage) ; ArticleService, resolvers, routes paginées prérendues, SEO des articles (Open Graph article, JSON-LD BlogPosting), articles dans sitemap.xml et llms.txt, statut 404 pour un article inconnu ; workflow qui garde Supabase actif ; variable `SUPABASE_PUBLISHABLE_KEY` (nouvelle clé publique Supabase).',
+    },
+    {
+      version: '0.9',
+      date: '18/12/2026',
+      changes:
+        'Design plus coloré : tokens `--color-heading`, `--color-band`, `--color-band-text`, palette pastel des thèmes (`_topics.scss`), composants `PageBand` (bandeau de tête sur toutes les pages) et `TopicList` (étiquettes) ; migration `tag_colors` (colonne `tags.color` remplie par trigger avec la couleur la moins utilisée) ; repli calculé dans `topic-color.ts`. Pages de texte alignées à gauche.',
+    },
+    {
+      version: '0.10',
+      date: '18/12/2026',
+      changes:
+        'Filtre de la liste : fonctions pures `article-filter.ts`, composant de présentation `ArticleFilters` (select + input, suggestions de thèmes via datalist), état en signal dans `ArticleList`, adresse mise à jour par `Location.replaceState` (sans navigation : ni défilement ni perte de focus), filtre de l’adresse appliqué après hydratation (`afterNextRender`). Test e2e du focus fiabilisé (attente de l’hydratation).',
+    },
   ],
   sections: [
     { type: 'h1', text: '1. Architecture' },
     {
       type: 'p',
-      text: 'Application Angular rendue côté serveur au build (prérendu) et hébergée sur Vercel. Les données (articles, illustrations, comptes) seront stockées dans Supabase, auquel le front accède directement : il n’y a pas de serveur applicatif à maintenir.',
+      text: 'Application Angular rendue côté serveur au build (prérendu) et hébergée sur Vercel. Les données (articles, illustrations, comptes) sont stockées dans Supabase : il n’y a pas de serveur applicatif à maintenir.',
+    },
+    {
+      type: 'p',
+      text: '**Lecture des articles** : au build, le script `scripts/content/build-content.mjs` lit les articles publiés dans Supabase avec la clé publique, convertit leur Markdown en HTML et copie leurs illustrations dans le site. Les pages sont ensuite prérendues. Pendant la visite, aucune requête ne part vers Supabase : le site reste rapide, fonctionne même si le projet Supabase gratuit est en pause, et ne consomme pas le quota de trafic gratuit (5 Go par mois). L’administration (étape 4) écrira directement dans Supabase.',
     },
     {
       type: 'code',
       lines: [
-        'Visiteur ──► Vercel (pages HTML prérendues + application Angular)',
+        'Visiteur ──► Vercel (pages HTML prérendues, images copiées dans le site)',
+        '                       ▲',
+        '                build  │  (lecture des articles publiés, clé publique)',
         '                       │',
-        '                       ▼',
         '              Supabase : Postgres (articles) · Auth · Storage (illustrations)',
         '                       ▲',
-        'Admin (/admin) ────────┘   publication ──► deploy hook Vercel ──► nouveau build',
+        'Admin (/admin) ────────┘   publication ──► fonction serveur ──► deploy hook Vercel ──► build',
       ],
     },
     {
@@ -281,7 +364,14 @@ export const technicalDoc = {
         ['ESLint + angular-eslint', '10 / 22.8', 'Analyse statique'],
         ['Prettier', '3.8', 'Formatage'],
         ['husky, lint-staged, commitlint', '9 / 17 / 21', 'Contrôles Git avant commit'],
-        ['Supabase', '—', 'Base de données, authentification, stockage (étape 3)'],
+        ['Supabase (Postgres)', 'formule gratuite', 'Base de données, authentification, stockage'],
+        [
+          '@supabase/supabase-js',
+          '2.120',
+          'Client Supabase (script de build, puis administration)',
+        ],
+        ['marked', '18', 'Conversion Markdown → HTML au build'],
+        ['sharp', '0.35', 'Redimensionnement et conversion des images au build'],
       ],
     },
 
@@ -295,12 +385,25 @@ export const technicalDoc = {
         '  .husky/               hooks Git (pre-commit, commit-msg)',
         '  docs/                 documentation Word (générée par scripts/docs)',
         '  e2e/                  tests Playwright',
-        '  public/               fichiers statiques',
+        '  public/               fichiers statiques (content/ : images des articles, générées)',
+        '  scripts/content/      build-content.mjs (articles figés au build), fixtures.mjs (exemples)',
         '  scripts/docs/         génération de la documentation Word',
+        '  scripts/seo/          robots.txt, sitemap.xml, llms.txt',
+        '  supabase/migrations/  schéma SQL et règles RLS, versionnés',
         '  src/app/core/layout/  en-tête, pied de page, liens du menu (nav-links.ts)',
-        '  src/app/core/seo/     SeoTitleStrategy : titre, meta description, Open Graph',
+        '  src/app/core/seo/     SeoTitleStrategy, PageSeo, site.config.ts, pages.ts',
         '  src/app/shared/       composant SourceList, modèle Source',
         '  src/app/features/     home, about, how-its-made, behind-the-types, sources, articles, not-found',
+        '  src/app/features/articles/',
+        '    article.model.ts      Article, ArticleSummary, ArticleImage, ArticleListPage',
+        '    articles.routes.ts    /articles, /articles/page/:page, /articles/:slug',
+        '    articles.resolvers.ts chargement, titre et SEO des pages (404 si inconnu)',
+        '    data/                 ArticleService, token ARTICLE_DATA, generated/ (non versionné)',
+        '    pages/                ArticleList, ArticleDetail',
+        '    components/           ArticleListItem, ArticleDates, ArticlePagination, TopicList, ArticleFilters',
+        '    article-filter.ts     recherche (titre ou thème), lecture et écriture du filtre dans l’adresse',
+        '    topic-color.ts        palette des thèmes et couleur de repli calculée',
+        '  src/app/shared/components/page-band/  bandeau pastel de tête de page',
         '  src/styles/           design tokens (_tokens.scss) ; styles globaux dans styles.scss',
         '  src/main.ts           démarrage navigateur',
         '  src/main.server.ts    démarrage serveur (SSR)',
@@ -312,42 +415,149 @@ export const technicalDoc = {
       text: 'Conventions : composants standalone, signals (`input()`, `output()`, `computed()`), `inject()`, détection de changements OnPush, control flow `@if` / `@for`, routes en chargement différé. Un composant par dossier, fichiers sans suffixe `.component` (convention Angular 20+). Détail dans `CLAUDE.md`.',
     },
 
-    { type: 'h1', text: '4. Installation et commandes' },
+    { type: 'h1', text: '4. Modèle de données (Supabase)' },
+    {
+      type: 'p',
+      text: 'Schéma créé par `supabase/migrations/20261218120000_articles.sql` puis `20261218130000_tag_colors.sql`, à exécuter dans cet ordre dans Supabase (SQL Editor). Toute évolution passe par un nouveau fichier de migration.',
+    },
+    {
+      type: 'code',
+      lines: [
+        'auth.users (Supabase) 1 ──── 0..1 admins',
+        'articles 1 ──── * article_tags * ──── 1 tags',
+        'articles.cover_image_path ──► storage : bucket « illustrations »',
+      ],
+    },
+    { type: 'h2', text: '4.1 Table articles' },
+    {
+      type: 'table',
+      headers: ['Colonne', 'Type', 'Règle'],
+      widths: [1.8, 1.4, 5],
+      rows: [
+        ['id', 'uuid', 'Clé primaire, générée.'],
+        ['slug', 'text', 'Unique ; minuscules, chiffres et tirets ; 80 caractères au plus.'],
+        ['title', 'text', '1 à 120 caractères.'],
+        [
+          'description',
+          'text',
+          'Meta description et chapeau ; 1 à 300 caractères (120 à 160 conseillés).',
+        ],
+        ['body_md', 'text', 'Corps en Markdown.'],
+        ['cover_image_path', 'text', 'Chemin dans le bucket `illustrations` (facultatif).'],
+        ['cover_image_alt', 'text', 'Obligatoire si une illustration est indiquée.'],
+        ['status', 'text', '`draft` (défaut) ou `published`.'],
+        ['published_at', 'timestamptz', 'Obligatoire si l’article est publié.'],
+        ['created_at', 'timestamptz', 'Date de création, automatique.'],
+        [
+          'updated_at',
+          'timestamptz',
+          'Dernière modification, mise à jour par un trigger (aussi quand on ajoute ou retire un thème).',
+        ],
+      ],
+    },
+    { type: 'h2', text: '4.2 Autres tables' },
+    {
+      type: 'table',
+      headers: ['Table', 'Colonnes', 'Rôle'],
+      widths: [1.6, 2.6, 4],
+      rows: [
+        [
+          'tags',
+          'id, slug (unique), name (unique), color',
+          'Thèmes des articles (Work, Family…). `color` : pastel attribué par le trigger `tags_assign_color` (couleur la moins utilisée, fonction `next_tag_color()`).',
+        ],
+        [
+          'article_tags',
+          'article_id, tag_id (clé primaire composée)',
+          'Liaison plusieurs-à-plusieurs ; suppression en cascade.',
+        ],
+        [
+          'admins',
+          'user_id (→ auth.users), created_at',
+          'Comptes autorisés à écrire. Lue uniquement par la fonction `is_admin()`.',
+        ],
+      ],
+    },
+    { type: 'h2', text: '4.3 Règles d’accès (RLS)' },
+    {
+      type: 'table',
+      headers: ['Objet', 'Visiteur (anon)', 'Administratrice'],
+      widths: [1.8, 3, 3],
+      rows: [
+        [
+          'articles',
+          'Lecture des articles publiés dont la date de publication est passée.',
+          'Lecture et écriture de tous les articles.',
+        ],
+        ['tags', 'Lecture.', 'Lecture et écriture.'],
+        ['article_tags', 'Lecture des liaisons des articles visibles.', 'Lecture et écriture.'],
+        ['admins', 'Aucun accès.', 'Aucun accès direct (via `is_admin()`).'],
+        [
+          'Bucket illustrations',
+          'Lecture publique des fichiers par leur URL (5 Mo maximum ; PNG, JPEG, WebP, AVIF, GIF). L’illustration d’un brouillon est donc lisible par qui connaît son URL.',
+          'Listage, envoi, remplacement, suppression.',
+        ],
+      ],
+    },
+    {
+      type: 'p',
+      text: "`is_admin()` est une fonction `security definer` : elle vérifie que l’utilisateur connecté figure dans `admins` sans exposer cette table. Pour devenir administratrice : créer son compte dans Authentication → Users, puis `insert into public.admins (user_id) values ('<uuid du compte>');`. Désactiver les inscriptions publiques dans Authentication.",
+    },
+
+    { type: 'h1', text: '5. Installation et commandes' },
     { type: 'code', lines: ['npm install', 'npx playwright install chromium', 'npm start'] },
     {
       type: 'table',
       headers: ['Commande', 'Rôle'],
       widths: [2.2, 5],
       rows: [
-        ['`npm start`', 'Serveur de dev sur http://localhost:4200'],
+        ['`npm start`', 'Serveur de dev sur http://localhost:4200 (fige d’abord les articles)'],
+        [
+          '`npm run content`',
+          'Fige les articles publiés : Supabase si configuré, sinon articles d’exemple',
+        ],
+        ['`npm run content:fixtures`', 'Fige les articles d’exemple (tests)'],
         ['`npm run lint`', 'ESLint'],
         ['`npm run format` / `format:check`', 'Prettier (écriture / vérification)'],
         ['`npm test`', 'Tests unitaires en mode watch'],
-        ['`npm run test:ci`', 'Tests unitaires une fois, avec couverture'],
+        [
+          '`npm run test:ci`',
+          'Tests unitaires une fois, avec couverture, puis tests du script de contenu',
+        ],
+        ['`npm run test:scripts`', 'Tests des fonctions du script de contenu (`node:test`)'],
         ['`npm run e2e`', 'Tests Playwright (démarre le serveur de dev)'],
         ['`npm run build`', 'Build de production avec prérendu dans `dist/`'],
         ['`npm run docs`', 'Régénère cette documentation et la documentation fonctionnelle'],
       ],
     },
 
-    { type: 'h1', text: '5. Configuration et secrets' },
+    { type: 'h1', text: '6. Configuration et secrets' },
+    {
+      type: 'code',
+      lines: [
+        '# .env (exemple, valeurs fictives)',
+        'SUPABASE_URL=https://xxxxxxxx.supabase.co',
+        'SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxxxxxxxxxx',
+      ],
+    },
     {
       type: 'ul',
       items: [
-        'Variables attendues : `SUPABASE_URL`, `SUPABASE_ANON_KEY` (clé publique, protégée par RLS), `VERCEL_DEPLOY_HOOK_URL`.',
-        'Valeurs locales dans `.env`, jamais versionné. La clé `service_role` de Supabase ne va jamais dans le front.',
-        'En production : variables d’environnement de Vercel et secrets de GitHub Actions.',
+        'Variables attendues : `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` (clé publique « publishable », qui remplace l’ancienne clé `anon` ; protégée par RLS). À l’étape 4 : `VERCEL_DEPLOY_HOOK_URL`, côté serveur uniquement.',
+        'Valeurs locales dans `.env` à la racine, jamais versionné. La clé secrète de Supabase (`sb_secret_…`, ex-`service_role`) ne va jamais dans le front.',
+        'En production : variables d’environnement de Vercel (sans elles, le build s’arrête au lieu de publier les articles d’exemple) et secrets GitHub Actions `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` (tâche qui garde Supabase actif).',
+        '`CONTENT_SOURCE=fixtures` force les articles d’exemple (utilisé par Playwright).',
         'Rendu serveur : Angular refuse les noms d’hôte non autorisés (réponse 400). `localhost` est autorisé dans `angular.json` (`security.allowedHosts`) ; le domaine de production devra être ajouté, par exemple via la variable `NG_ALLOWED_HOSTS` dans Vercel.',
       ],
     },
 
-    { type: 'h1', text: '6. Qualité du code' },
-    { type: 'h2', text: '6.1 ESLint' },
+    { type: 'h1', text: '7. Qualité du code' },
+    { type: 'h2', text: '7.1 ESLint' },
     {
       type: 'p',
       text: 'Règles recommandées d’ESLint, typescript-eslint et angular-eslint (dont l’accessibilité des templates), plus les règles du projet : OnPush obligatoire, signals et `inject()` préférés, pas de `any`, pas de `@ts-ignore`, pas d’export par défaut (sauf fichiers de configuration et `main.server.ts`), control flow moderne dans les templates.',
     },
-    { type: 'h2', text: '6.2 Hooks Git' },
+    { type: 'h2', text: '7.2 Hooks Git' },
     {
       type: 'ul',
       items: [
@@ -356,44 +566,53 @@ export const technicalDoc = {
       ],
     },
 
-    { type: 'h1', text: '7. Tests' },
+    { type: 'h1', text: '8. Tests' },
     {
       type: 'ul',
       items: [
         'Unitaires : Vitest + TestBed, fichiers `*.spec.ts` à côté du code. Couverture visée : 80 %.',
         'Bout en bout : Playwright dans `e2e/`, sur Chrome de bureau et un mobile (Pixel 7).',
         'Règles d’écriture : skill globale `angular-tests`.',
-        'État actuel : 28 tests unitaires (couverture 97 % des lignes) et 15 scénarios e2e sur 2 appareils (30 exécutions, 2 ignorées selon l’appareil), tous verts.',
+        'Les tests unitaires des articles utilisent des données en mémoire (`article.testing.ts`, token `ARTICLE_DATA`) ; les tests e2e utilisent les articles d’exemple de `scripts/content/fixtures.mjs`.',
+        'État actuel : 96 tests unitaires Angular (couverture 98,1 % des lignes), 30 tests du script de contenu (`node:test`) et 23 scénarios e2e sur 2 appareils (46 exécutions, 2 ignorées selon l’appareil), tous verts.',
       ],
     },
 
-    { type: 'h1', text: '8. Routage, rendu et référencement' },
+    { type: 'h1', text: '9. Routage, rendu et référencement' },
     {
       type: 'ul',
       items: [
         'Routes dans `app.routes.ts`, chacune en chargement différé (`loadComponent`). Titre, description et type schema.org de chaque page fixe viennent de `core/seo/pages.ts` (source unique, aussi lue par le générateur de sitemap). Un test vérifie les règles SEO : titre ≤ 60 caractères, description de 120 à 160 caractères, slug en kebab-case.',
         'Nom, URL, langue du site et choix sur les robots d’entraînement des IA : `core/seo/site.config.ts`. `SITE_URL` vaut provisoirement https://personality-lens.vercel.app.',
         '`SeoTitleStrategy` (`core/seo/`) remplace la stratégie de titre d’Angular : à chaque navigation elle pose `<title>` (« Page | Personality Lens »), `meta description`, `robots`, `<link rel="canonical">`, Open Graph (`og:url` compris), `twitter:card` et les données structurées JSON-LD (`WebSite` + type de la page). Les pages `noindex` n’ont ni canonical ni JSON-LD. Elle s’exécute aussi au prérendu.',
-        '`app.routes.server.ts` : les 6 pages connues sont prérendues au build ; toute autre adresse est rendue à la demande avec un statut HTTP 404.',
-        'Design « Éditorial sobre » (skill projet `design`, méthode dans la skill globale `design-review`) : tokens en variables CSS (`src/styles/_tokens.scss`) — papier #FBFAF7, encre #17202A, gris #5C6670, filet #D9D5CC, accent sarcelle #0F6E6A — et thème sombre à tons propres. Polices Newsreader (titres) et Source Sans 3 (texte) auto-hébergées via `@fontsource-variable`, déclarées dans `angular.json` : aucun appel externe. Contrastes mesurés de 5,6:1 à 15,8:1.',
+        '`app.routes.server.ts` : les pages fixes, chaque article (`getPrerenderParams`) et chaque page de la liste sont prérendus au build ; une adresse inconnue est rendue à la demande avec un statut HTTP 404 (fixé par `NotFound` via `RESPONSE_INIT`, y compris pour `/articles/slug-inconnu`).',
+        'Articles : route `articles` chargée à la demande (`articles.routes.ts`). Les resolvers fournissent l’article ou la page de liste, le titre et un objet `data.seo` (`PageSeo`) ; un slug inconnu affiche la 404 en gardant l’adresse (`RedirectCommand` avec `browserUrl`). `/articles/page/1` redirige vers `/articles`.',
+        'SEO des articles : `og:type` article, `og:image` (variante 1200 × 630 générée au build, avec `og:image:alt`, `width`, `height`), `article:published_time` / `modified_time`, `twitter:card` summary_large_image, JSON-LD `BlogPosting` (headline, dates, image, keywords, author). Les articles figurent dans `sitemap.xml` (avec `lastmod`) et dans `llms.txt`.',
+        'Recherche dans la liste : filtrage côté navigateur sur l’index complet des articles (déjà figé au build, aucune requête). Le filtre vit dans un signal de `ArticleList` et dans l’adresse (`?by=topic&q=…`) via `Location.replaceState`, sans navigation du routeur (pas de défilement en haut ni de perte du focus pendant la frappe). Le filtre de l’adresse est appliqué après l’hydratation (`afterNextRender`) pour que le HTML prérendu et la page hydratée restent identiques. Le nombre de résultats est annoncé dans une zone `aria-live`.',
+        'Corps des articles : HTML produit au build, inséré par `[innerHTML]` et donc assaini par Angular (scripts et attributs d’évènement retirés). Un `# Titre` du corps devient un `<h2>` (un seul `<h1>` par page). Slugs et chemins d’images vérifiés par le script (`content-utils.mjs`). Styles globaux dans `src/styles/_article-body.scss`.',
+        'Design « Éditorial sobre » (skill projet `design`, méthode dans la skill globale `design-review`) : tokens en variables CSS (`src/styles/_tokens.scss`) — papier #FBFAF7, encre #17202A, gris #5C6670, filet #D9D5CC, accent sarcelle #0F6E6A, titres #134E4A, bandeau #E3F1ED — et thème sombre à tons propres. Pastels des thèmes dans `src/styles/_topics.scss` (texte foncé de la même famille, contraste ≥ 6,2:1). La sarcelle reste la seule couleur interactive. Polices Newsreader (titres) et Source Sans 3 (texte) auto-hébergées via `@fontsource-variable`, déclarées dans `angular.json` : aucun appel externe. Contrastes mesurés de 5,6:1 à 15,8:1.',
         'Accessibilité : lien d’évitement (focus sur `main` sans changer d’URL), focus sur `main` après chaque changement de page, `aria-current` sur le menu, menu mobile avec `aria-expanded` et fermeture par Échap, focus visible, liens externes signalés aux lecteurs d’écran.',
         '`scripts/seo/generate-seo-files.mjs` (lancé avant chaque build et avant `npm start`) génère dans `public/` : `robots.txt` (robots de recherche IA et d’entraînement autorisés, `/admin` interdit), `sitemap.xml` et `llms.txt` (résumé du site pour les modèles de langage). Ces fichiers ne sont pas versionnés.',
         'GEO : pages prérendues (les robots de ChatGPT, Claude et Perplexity n’exécutent pas le JavaScript), encadré « Key points » sur Behind the types. Règles générales dans les skills globales `seo` et `geo`, implémentation décrite dans la skill projet `site-seo`.',
-        'Reste à faire : image `og:image` par défaut (1200 × 630 px) ; remplacer `SITE_URL` par le vrai domaine.',
+        'Reste à faire : image `og:image` par défaut (1200 × 630 px) ; remplacer `SITE_URL` par le vrai domaine ; auteur des articles (JSON-LD) à préciser.',
       ],
     },
 
-    { type: 'h1', text: '9. CI/CD et déploiement' },
+    { type: 'h1', text: '10. CI/CD et déploiement' },
     {
       type: 'p',
       text: 'Le workflow `.github/workflows/ci.yml` tourne sur chaque push vers `main` et chaque pull request : vérification du format, lint, tests unitaires, build, puis tests e2e (rapport Playwright conservé 7 jours en cas d’échec).',
     },
     {
       type: 'p',
-      text: 'Déploiement par l’intégration GitHub de Vercel : une prévisualisation par branche, la production à chaque fusion sur `main`. Le dépôt GitHub et le projet Vercel restent à créer.',
+      text: 'Déploiement par l’intégration GitHub de Vercel : une prévisualisation par branche, la production à chaque fusion sur `main`. Le projet Vercel reste à créer.',
+    },
+    {
+      type: 'p',
+      text: 'Le workflow `.github/workflows/supabase-keepalive.yml` lit un article deux fois par semaine : un projet Supabase gratuit est mis en pause après une semaine d’inactivité, ce qui ferait échouer le build suivant. GitHub désactive les workflows planifiés après 60 jours sans activité sur le dépôt : il faut alors le réactiver dans l’onglet Actions.',
     },
 
-    { type: 'h1', text: '10. Outillage Claude' },
+    { type: 'h1', text: '11. Outillage Claude' },
     {
       type: 'table',
       headers: ['Élément', 'Rôle'],

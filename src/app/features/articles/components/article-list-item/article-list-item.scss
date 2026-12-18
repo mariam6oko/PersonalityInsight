@@ -1,0 +1,38 @@
+// Article d'une liste à filets : tout le bloc est cliquable via le lien du titre
+.item {
+  position: relative;
+  padding: var(--space-4) 0;
+  border-bottom: var(--rule);
+}
+
+// Liseré pastel du thème principal (variables posées par la classe topic--*)
+.item--topic {
+  padding-left: var(--space-3);
+  border-left: 4px solid var(--topic-line);
+}
+
+.item__title {
+  margin: 0 0 var(--space-2);
+
+  a {
+    color: var(--color-heading);
+    text-decoration: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+  }
+}
+
+.item:hover .item__title a,
+.item:focus-within .item__title a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.item__description {
+  margin: 0 0 var(--space-2);
+  max-width: var(--width-prose);
+}

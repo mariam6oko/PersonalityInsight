@@ -23,5 +23,8 @@ export default defineConfig({
     url: 'http://localhost:4200',
     reuseExistingServer: !isCi,
     timeout: 120_000,
+    // Articles d'exemple (scripts/content/fixtures.mjs) : tests indépendants du contenu réel.
+    // En local, un serveur déjà lancé avec Supabase est réutilisé : l'arrêter avant npm run e2e.
+    env: { CONTENT_SOURCE: 'fixtures' },
   },
 });

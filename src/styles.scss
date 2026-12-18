@@ -1,5 +1,7 @@
 // Styles globaux — direction « Éditorial sobre » (voir .claude/skills/design/SKILL.md).
 @use 'styles/tokens';
+@use 'styles/article-body';
+@use 'styles/topics';
 
 *,
 *::before,
@@ -36,7 +38,8 @@ h1,
 h2,
 h3 {
   font-family: var(--font-heading);
-  font-weight: 500;
+  font-weight: 400;
+  color: var(--color-heading);
   line-height: 1.18;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -54,7 +57,7 @@ h2 {
 
 h3 {
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 p,
@@ -108,11 +111,41 @@ img {
   max-width: var(--width-prose);
 }
 
+// Page de texte (« page prose ») : alignée à gauche comme le bandeau, colonne de lecture
+// appliquée à chaque bloc plutôt qu'au conteneur (qui serait sinon centré)
+.page.prose {
+  max-width: var(--width-page);
+
+  > * {
+    max-width: var(--width-prose);
+  }
+}
+
+// Sous le bandeau, le premier élément de la page n'ajoute pas sa propre marge haute
+.page > :first-child {
+  margin-top: 0;
+}
+
 // Chapeau : paragraphe d'introduction sous le titre
 .lead {
   font-size: 1.2rem;
   line-height: 1.6;
   color: var(--color-text-muted);
+}
+
+// Bandeau pastel en tête de page (composant PageBand) : contenu projeté, donc stylé ici
+.band {
+  .band__inner--prose > * {
+    max-width: var(--width-prose);
+  }
+
+  .band__inner > :last-child {
+    margin-bottom: 0;
+  }
+
+  .lead {
+    color: var(--color-band-text);
+  }
 }
 
 // Lien d'action secondaire : « Read the article → »
@@ -151,7 +184,7 @@ img {
 .key-points {
   margin: var(--space-4) 0 var(--space-5);
   padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
+  background: var(--color-band);
   border-left: 3px solid var(--color-accent);
 
   h2 {

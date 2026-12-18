@@ -1,0 +1,14 @@
+// Bandeau pastel : aplat sans dégradé ni ombre, filet en bas comme une une de journal.
+// Le style du contenu projeté (titre, chapeau) est global : voir « Bandeau » dans styles.scss.
+:host {
+  display: block;
+  background: var(--color-band);
+  color: var(--color-band-text);
+  border-bottom: var(--rule);
+}
+
+.band__inner {
+  max-width: var(--width-page);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-3) var(--space-4);
+}

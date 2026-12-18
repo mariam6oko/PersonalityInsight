@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { PageBand } from '../../shared/components/page-band/page-band';
 import { RouterLink } from '@angular/router';
 import { SourceList } from '../../shared/components/source-list/source-list';
 import { Source } from '../../shared/models/source.model';
@@ -6,7 +7,7 @@ import { Source } from '../../shared/models/source.model';
 /** Page « Sources » : références utilisées pour écrire les articles. */
 @Component({
   selector: 'app-sources',
-  imports: [RouterLink, SourceList],
+  imports: [PageBand, RouterLink, SourceList],
   templateUrl: './sources.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -1,0 +1,52 @@
+// Filtre : liste déroulante du critère + zone de saisie, alignées sur une ligne dès que possible
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-bottom: var(--rule);
+}
+
+.filters__field,
+.filters__value {
+  display: grid;
+  gap: var(--space-1);
+
+  label {
+    font-weight: 600;
+  }
+}
+
+.filters__value {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+}
+
+// Même hauteur pour la liste et la zone de saisie (44 px : cible tactile confortable)
+select,
+input {
+  height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  &:focus-visible {
+    border-color: var(--color-focus);
+  }
+}
+
+// Action secondaire : lien souligné, pas un bouton plein
+.filters__clear {
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
