@@ -69,6 +69,13 @@ export const functionalDoc = {
       changes:
         'Étape 4 : espace admin. Connexion, dépôt d’un article Word ou PDF par glisser-déposer, aperçu fidèle au site avec champs modifiables, bouton Publish qui met l’article en ligne en deux minutes environ ; thèmes lus dans la ligne « Tags » du document ou proposés par l’IA ; modification et retrait d’un article publié.',
     },
+
+    {
+      version: '1.0',
+      date: '19/12/2026',
+      changes:
+        'Mise en ligne sur Vercel (personality-lens.vercel.app) avec publication depuis l’espace admin. Le site s’affiche toujours en clair, même quand le téléphone ou l’ordinateur est en mode sombre.',
+    },
   ],
   sections: [
     { type: 'h1', text: '1. Objet du site' },
@@ -338,6 +345,13 @@ export const technicalDoc = {
       date: '19/12/2026',
       changes:
         'Étape 4 : site statique (`outputMode: static`, `vercel.json`, `404.html`), serveur Express retiré ; migration `admin` (`article_tags.position`, `slugify()`, `save_article()`) ; Edge Functions `publish-site` et `suggest-topics` (Claude Opus 5.5, sortie structurée) ; espace admin (connexion, garde, import Word avec mammoth + turndown, import PDF avec pdf.js, analyse du document, aperçu, publication) ; client Supabase chargé à la demande ; `wrapKeyTakeaways` partagé entre build et aperçu. Corrections après relecture : chargement de l’article à modifier après la liaison des paramètres de route, dictionnaire `unaccent` explicite, refus d’une adresse déjà utilisée (avant tout envoi d’image), bouton « Update » pour un article publié, erreurs par champ avec focus, versions figées des dépendances des fonctions.',
+    },
+
+    {
+      version: '0.12',
+      date: '19/12/2026',
+      changes:
+        'Mise en production : projet Vercel, Edge Functions `publish-site` et `suggest-topics` déployées (CLI Supabase, `--use-api`). Thème sombre retiré : `color-scheme: only light` dans `_tokens.scss` et `<meta name="color-scheme" content="only light">` dans `index.html` (bloque aussi l’assombrissement forcé de Chrome et Samsung Internet) ; pastels des thèmes réduits aux valeurs claires. `supabase/.temp/` ignoré par Git.',
     },
   ],
   sections: [
@@ -649,7 +663,7 @@ export const technicalDoc = {
         'SEO des articles : `og:type` article, `og:image` (variante 1200 × 630 générée au build, avec `og:image:alt`, `width`, `height`), `article:published_time` / `modified_time`, `twitter:card` summary_large_image, JSON-LD `BlogPosting` (headline, dates, image, keywords, author). Les articles figurent dans `sitemap.xml` (avec `lastmod`) et dans `llms.txt`.',
         'Recherche dans la liste : filtrage côté navigateur sur l’index complet des articles (déjà figé au build, aucune requête). Le filtre vit dans un signal de `ArticleList` et dans l’adresse (`?by=topic&q=…`) via `Location.replaceState`, sans navigation du routeur (pas de défilement en haut ni de perte du focus pendant la frappe). Le filtre de l’adresse est appliqué après l’hydratation (`afterNextRender`) pour que le HTML prérendu et la page hydratée restent identiques. Le nombre de résultats est annoncé dans une zone `aria-live`.',
         'Corps des articles : HTML produit au build, inséré par `[innerHTML]` et donc assaini par Angular (scripts et attributs d’évènement retirés). Un `# Titre` du corps devient un `<h2>` (un seul `<h1>` par page). Slugs et chemins d’images vérifiés par le script (`content-utils.mjs`). Styles globaux dans `src/styles/_article-body.scss`.',
-        'Design « Éditorial sobre » (skill projet `design`, méthode dans la skill globale `design-review`) : tokens en variables CSS (`src/styles/_tokens.scss`) — papier #FBFAF7, encre #17202A, gris #5C6670, filet #D9D5CC, accent sarcelle #0F6E6A, titres #134E4A, bandeau #E3F1ED — et thème sombre à tons propres. Pastels des thèmes dans `src/styles/_topics.scss` (texte foncé de la même famille, contraste ≥ 6,2:1). La sarcelle reste la seule couleur interactive. Polices Newsreader (titres) et Source Sans 3 (texte) auto-hébergées via `@fontsource-variable`, déclarées dans `angular.json` : aucun appel externe. Contrastes mesurés de 5,6:1 à 15,8:1.',
+        'Design « Éditorial sobre » (skill projet `design`, méthode dans la skill globale `design-review`) : tokens en variables CSS (`src/styles/_tokens.scss`) — papier #FBFAF7, encre #17202A, gris #5C6670, filet #D9D5CC, accent sarcelle #0F6E6A, titres #134E4A, bandeau #E3F1ED — thème clair uniquement (`color-scheme: only light`, pas de mode sombre). Pastels des thèmes dans `src/styles/_topics.scss` (texte foncé de la même famille, contraste ≥ 6,2:1). La sarcelle reste la seule couleur interactive. Polices Newsreader (titres) et Source Sans 3 (texte) auto-hébergées via `@fontsource-variable`, déclarées dans `angular.json` : aucun appel externe. Contrastes mesurés de 5,6:1 à 15,8:1.',
         'Accessibilité : lien d’évitement (focus sur `main` sans changer d’URL), focus sur `main` après chaque changement de page, `aria-current` sur le menu, menu mobile avec `aria-expanded` et fermeture par Échap, focus visible, liens externes signalés aux lecteurs d’écran.',
         '`scripts/seo/generate-seo-files.mjs` (lancé avant chaque build et avant `npm start`) génère dans `public/` : `robots.txt` (robots de recherche IA et d’entraînement autorisés, `/admin` interdit), `sitemap.xml` et `llms.txt` (résumé du site pour les modèles de langage). Ces fichiers ne sont pas versionnés.',
         'GEO : pages prérendues (les robots de ChatGPT, Claude et Perplexity n’exécutent pas le JavaScript), encadré « Key points » sur Behind the types. Règles générales dans les skills globales `seo` et `geo`, implémentation décrite dans la skill projet `site-seo`.',

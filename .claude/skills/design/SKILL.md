@@ -12,21 +12,20 @@ La méthode de conception et la checklist de relecture (P0 à P3) sont dans la s
 
 ## Palette (tokens dans `src/styles/_tokens.scss`)
 
-| Rôle                                 | Clair     | Sombre    | Usage                           |
-| ------------------------------------ | --------- | --------- | ------------------------------- |
-| Papier `--color-bg`                  | `#FBFAF7` | `#121619` | fond de page                    |
-| Surface `--color-surface`            | `#FFFFFF` | `#181D21` | encadrés, champs                |
-| Encre `--color-text`                 | `#17202A` | `#E8E6E1` | texte, titres                   |
-| Gris encre `--color-text-muted`      | `#5C6670` | `#9AA3AB` | métadonnées, chapeaux           |
-| Filet `--color-border`               | `#D9D5CC` | `#2A3138` | séparateurs, bordures           |
-| Accent sarcelle `--color-accent`     | `#0F6E6A` | `#5FB8B1` | liens, focus, un seul bouton    |
-| Encre des titres `--color-heading`   | `#134E4A` | `#A8DCD5` | h1, h2, h3, titres d'articles   |
-| Bandeau `--color-band`               | `#E3F1ED` | `#16302D` | bandeau de tête, « Key points » |
-| Texte du bandeau `--color-band-text` | `#2D5E59` | `#C4E3DE` | chapeau sur le bandeau          |
+| Rôle                                 | Valeur    | Usage                           |
+| ------------------------------------ | --------- | ------------------------------- |
+| Papier `--color-bg`                  | `#FBFAF7` | fond de page                    |
+| Surface `--color-surface`            | `#FFFFFF` | encadrés, champs                |
+| Encre `--color-text`                 | `#17202A` | texte, titres                   |
+| Gris encre `--color-text-muted`      | `#5C6670` | métadonnées, chapeaux           |
+| Filet `--color-border`               | `#D9D5CC` | séparateurs, bordures           |
+| Accent sarcelle `--color-accent`     | `#0F6E6A` | liens, focus, un seul bouton    |
+| Encre des titres `--color-heading`   | `#134E4A` | h1, h2, h3, titres d'articles   |
+| Bandeau `--color-band`               | `#E3F1ED` | bandeau de tête, « Key points » |
+| Texte du bandeau `--color-band-text` | `#2D5E59` | chapeau sur le bandeau          |
 
 **Pastels des thèmes** (`src/styles/_topics.scss`) : sauge, pêche, bleu ciel, lavande, rose,
-sable, menthe, lilas. Chacun a un fond pastel, un texte foncé de la même famille (≥ 6,2:1 en
-clair, ≥ 9:1 en sombre) et un trait pour le liseré. La base attribue à chaque nouveau thème la
+sable, menthe, lilas. Chacun a un fond pastel, un texte foncé de la même famille (≥ 6,2:1) et un trait pour le liseré. La base attribue à chaque nouveau thème la
 couleur la moins utilisée (migration `tag_colors`) ; repli calculé dans `topic-color.ts`.
 
 Règles :
@@ -35,8 +34,10 @@ Règles :
   actif. Les pastels (bandeau, thèmes) sont du décor : jamais sur un lien ni un bouton.
 - Le texte posé sur un pastel est toujours la teinte foncée de la même famille, jamais du noir.
 - Jamais de couleur codée en dur dans un composant : toujours `var(--color-…)`.
-- Contraste texte ≥ 4,5:1 (vérifié pour chaque paire ci-dessus, en clair et en sombre).
-- Le mode sombre utilise des tons propres (pas une inversion) ; le tester séparément.
+- Contraste texte ≥ 4,5:1 (vérifié pour chaque paire ci-dessus).
+- **Thème clair uniquement** (décision du 19/12/2026) : pas de mode sombre, même si l'appareil
+  est en mode sombre (`color-scheme: only light` dans les tokens et `<meta name="color-scheme">`
+  dans `index.html`, pour bloquer aussi l'assombrissement forcé des navigateurs mobiles).
 - Couleur jamais seule porteuse de sens (toujours un texte ou une icône avec).
 
 ## Typographie
@@ -91,4 +92,4 @@ Passer la checklist de la skill `design-review`, plus deux points propres à ce 
 - [ ] Sarcelle seule couleur interactive, pastels en décor uniquement, un seul bouton plein (P1)
 - [ ] Listes à filets, pas de cartes arrondies ; ni ombre ni dégradé (P2)
 
-Contrastes mesurés (formule WCAG) : de 5,6:1 à 15,8:1 en clair, de 6,6:1 à 14,6:1 en sombre.
+Contrastes mesurés (formule WCAG) : de 5,6:1 à 15,8:1.
