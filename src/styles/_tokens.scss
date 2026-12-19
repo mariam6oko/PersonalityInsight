@@ -1,7 +1,9 @@
 // Design tokens — direction « Éditorial sobre » (voir .claude/skills/design/SKILL.md).
 // Papier, encre, une seule couleur d'accent. Exposés en variables CSS.
 :root {
-  color-scheme: light dark;
+  // Thème clair uniquement, même si l'appareil est en mode sombre : « only » empêche aussi les
+  // navigateurs mobiles (Chrome, Samsung Internet) d'assombrir la page d'office.
+  color-scheme: only light;
 
   // Couleurs (thème clair). Contrastes vérifiés : texte ≥ 4,5:1 sur papier et surface.
   --color-bg: #fbfaf7; // papier
@@ -36,21 +38,4 @@
   --radius: 4px;
   --rule: 1px solid var(--color-border);
   --rule-strong: 2px solid var(--color-text);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #121619;
-    --color-surface: #181d21;
-    --color-text: #e8e6e1;
-    --color-text-muted: #9aa3ab;
-    --color-border: #2a3138;
-    --color-accent: #5fb8b1;
-    --color-accent-strong: #8ad0ca;
-    --color-on-accent: #0b1f1e;
-    --color-focus: #5fb8b1;
-    --color-heading: #a8dcd5;
-    --color-band: #16302d;
-    --color-band-text: #c4e3de;
-  }
 }
