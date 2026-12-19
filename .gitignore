@@ -55,3 +55,6 @@ yarn-error.log*
 /src/app/features/articles/data/generated/
 /public/content/
 /src/app/core/supabase/supabase-config.generated.ts
+
+# Fichiers temporaires de la CLI Supabase
+supabase/.temp/
